@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.6.7｜大稻埕 360° 實景AI 導覽行前體驗</title>
+<title>Taipei VR Trial v6.6.9｜大稻埕 360° 實景AI 導覽行前體驗</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -400,6 +400,7 @@
 
  <div class="admin-tabs">
  <button type="button" class="admin-tab active" data-tab="gas">GAS 後端與雲端同步</button>
+ <button type="button" class="admin-tab" data-tab="nodes">節點與 360° 街景管理</button>
  <button type="button" class="admin-tab" data-tab="rag">原始網址目錄與文本暫存查核</button>
  <button type="button" class="admin-tab" data-tab="survey">前後測問卷完整題庫管理</button>
  <button type="button" class="admin-tab" data-tab="logs">任務說明、同意書與 CSV 匯出</button>
@@ -455,6 +456,99 @@
    <button type="button" class="btn btn-outline" id="btn-backup-drive">☁️ 一鍵備份全庫至 Google 雲端硬碟</button>
  </div>
  <div id="gas-test-result" style="font-size:13px; font-weight:600; margin-top:10px; color:var(--primary);"></div>
+ </div>
+
+ <div id="admin-tab-nodes" class="admin-panel hidden">
+ <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+ <div>
+ <h3 style="color:var(--primary); margin-bottom:4px;">360° 實景街景節點校正與即時預覽管理</h3>
+ <p style="font-size:12.5px; color:var(--muted);">針對街景吸附偏離的節點，可直接輸入名稱、地址、校正經緯度座標與街景視角（<code>heading</code>），並透過下方「即時預覽 360° 街景」確認畫面後儲存同步。</p>
+ </div>
+ <div style="display:flex; gap:8px; flex-wrap:wrap;">
+ <button type="button" class="btn btn-outline btn-sm" id="btn-add-node">➕ 新增節點</button>
+ <button type="button" class="btn btn-outline btn-sm" id="btn-reset-nodes">🔄 還原預設 20 節點</button>
+ <button type="button" class="btn btn-accent btn-sm" id="btn-save-nodes">💾 儲存全部節點並同步後端</button>
+ </div>
+ </div>
+ <div id="nodes-save-status" style="font-size:12.5px; font-weight:700; color:var(--accent); margin-bottom:10px;"></div>
+
+ <div style="display:grid; grid-template-columns: minmax(240px, 310px) 1fr; gap:16px; align-items:start;">
+   <div style="border:1px solid var(--border); border-radius:12px; padding:10px; max-height:580px; overflow-y:auto; background:#f8fafc;" id="admin-nodes-list"></div>
+
+   <div style="border:1px solid var(--border); border-radius:12px; padding:16px; background:#fff;">
+     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+       <h4 style="color:var(--primary); margin:0;" id="node-editor-title">編輯節點</h4>
+       <span style="font-size:12px; color:var(--muted);" id="node-editor-id-badge"></span>
+     </div>
+
+     <div class="form-group">
+       <label>快速貼上座標字串或網址擷取經緯度（例如 <code>25.055361, 121.508410</code> 或含 <code>@lat,lng</code> 之網址）</label>
+       <div style="display:flex; gap:8px;">
+         <input type="text" id="node-quick-parse-input" placeholder="貼上 25.055361, 121.508410 或 Google Maps 網址..." />
+         <button type="button" class="btn btn-outline btn-sm" id="btn-parse-node-coord">擷取座標</button>
+       </div>
+     </div>
+
+     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
+       <div class="form-group">
+         <label>節點名稱</label>
+         <input type="text" id="node-f-name" />
+       </div>
+       <div class="form-group">
+         <label>地址</label>
+         <input type="text" id="node-f-address" />
+       </div>
+       <div class="form-group">
+         <label>緯度（Latitude, lat）</label>
+         <input type="number" step="any" id="node-f-lat" />
+       </div>
+       <div class="form-group">
+         <label>經度（Longitude, lng）</label>
+         <input type="number" step="any" id="node-f-lng" />
+       </div>
+       <div class="form-group">
+         <label>街景水平視角（Heading, 0～359°）</label>
+         <input type="number" min="0" max="359" step="1" id="node-f-heading" />
+       </div>
+       <div class="form-group">
+         <label>街景仰角（Pitch, -90～90°）</label>
+         <input type="number" min="-90" max="90" step="1" id="node-f-pitch" />
+       </div>
+       <div class="form-group">
+         <label>街景視野縮放（FOV, 10～100）</label>
+         <input type="number" min="10" max="100" step="1" id="node-f-fov" />
+       </div>
+       <div class="form-group">
+         <label>鳥瞰與定位圖位置（X% / Y%）</label>
+         <div style="display:flex; gap:6px;">
+           <input type="number" min="0" max="100" id="node-f-x" placeholder="X%" />
+           <input type="number" min="0" max="100" id="node-f-y" placeholder="Y%" />
+         </div>
+       </div>
+       <div class="form-group">
+         <label>導覽連線（前進 / 左轉 / 右轉 節點 ID）</label>
+         <div style="display:flex; gap:6px;">
+           <input type="text" id="node-f-next" placeholder="前進" />
+           <input type="text" id="node-f-left" placeholder="左轉" />
+           <input type="text" id="node-f-right" placeholder="右轉" />
+         </div>
+       </div>
+     </div>
+
+     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+       <button type="button" class="btn btn-primary btn-sm" id="btn-apply-node-edit">✓ 套用變更至目前節點</button>
+       <button type="button" class="btn btn-accent btn-sm" id="btn-preview-node-sv">👁️ 即時預覽 360° 街景</button>
+     </div>
+
+     <div style="border:1px solid var(--border); border-radius:10px; overflow:hidden; background:#0f172a;">
+       <div style="background:#1e293b; color:#e2e8f0; font-size:12px; padding:6px 10px; display:flex; justify-content:space-between;">
+         <span>360° 實景街景即時預覽</span>
+         <span id="node-preview-coord-label"></span>
+       </div>
+       <iframe id="admin-node-sv-preview" style="width:100%; height:260px; border:none; display:block;" allowfullscreen loading="lazy"></iframe>
+     </div>
+   </div>
+ </div>
  </div>
 
  <div id="admin-tab-rag" class="admin-panel hidden">
@@ -659,7 +753,7 @@
    appConfig.gasUrl = DEFAULT_GAS_URL;
  }
  var ragSources = loadLS("tvr_v62_rag", DEFAULT_RAG_SOURCES);
- var nodesData = loadLS("tvr_v667_nodes", DEFAULT_NODES);
+ var nodesData = loadLS("tvr_v669_nodes", DEFAULT_NODES);
  var surveyBank = loadLS("tvr_v64_srv", { pre: DEFAULT_PRETEST_ITEMS, ueqs: DEFAULT_UEQS_ITEMS, dtpb: DEFAULT_POST_DTPB, postTb: DEFAULT_POST_TB, modality: DEFAULT_POST_MODALITY });
  var participantRecords = loadLS("tvr_v54_rec", []);
  var pendingErrorNodeId = "";
@@ -945,7 +1039,7 @@
  session.nodeEnterTs = Date.now();
  var node = getNode(nodeId);
  var key = appConfig.mapsKey || DEFAULT_MAPS_KEY;
- document.getElementById("sv-iframe").src = "https://www.google.com/maps/embed/v1/streetview?key=" + encodeURIComponent(key) + "&location=" + node.lat + "," + node.lng + "&heading=" + (node.heading || 0) + "&pitch=0&fov=90";
+ document.getElementById("sv-iframe").src = "https://www.google.com/maps/embed/v1/streetview?key=" + encodeURIComponent(key) + "&location=" + node.lat + "," + node.lng + "&heading=" + (node.heading || 0) + "&pitch=" + (node.pitch || 0) + "&fov=" + (node.fov || 90);
  document.getElementById("hud-node-name").textContent = node.name;
  showToast("已移動至：" + node.name);
  renderMiniMap();
@@ -1295,6 +1389,8 @@
  document.getElementById("view-landing").classList.add("hidden");
  document.getElementById("view-admin").classList.remove("hidden");
  populateAdminFormFields();
+ renderAdminNodesList();
+ loadNodeIntoEditor(activeEditingNodeId);
  renderAdminRagTable("all");
  renderAdminSurveyEditor();
  renderAdminLogs();
@@ -1319,6 +1415,7 @@
      if (bc.mapsKey) appConfig.mapsKey = bc.mapsKey;
      if (bc.missionHtml) appConfig.missionHtml = bc.missionHtml;
      if (bc.consentText) appConfig.consentText = bc.consentText;
+     if (bc.nodesJson) { try { var parsedN = JSON.parse(bc.nodesJson); if (Array.isArray(parsedN) && parsedN.length > 0) { nodesData = parsedN; saveLS("tvr_v669_nodes", nodesData); } } catch(e){} }
      enterAdminDashboard(appConfig.adminEmail);
    } else if (res && res.message && res.message.indexOf("未通過") !== -1) {
      alert(res.message);
@@ -1531,6 +1628,107 @@
  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
  }
 
+ var activeEditingNodeId = (nodesData[0] && nodesData[0].id) ? nodesData[0].id : "N01";
+
+ function getEditingNode() {
+ for (var i = 0; i < nodesData.length; i++) {
+   if (nodesData[i].id === activeEditingNodeId) return nodesData[i];
+ }
+ return nodesData[0];
+ }
+
+ function refreshNodePreviewIframe(nd) {
+ var target = nd || getEditingNode();
+ if (!target) return;
+ var key = appConfig.mapsKey || "";
+ var lbl = document.getElementById("node-preview-coord-label");
+ if (lbl) lbl.textContent = target.id + " (" + target.lat + ", " + target.lng + ")｜heading:" + (target.heading || 0);
+ var ifr = document.getElementById("admin-node-sv-preview");
+ if (!ifr) return;
+ if (!key) {
+   ifr.srcdoc = "<div style='color:#fff;font-family:sans-serif;padding:24px;'>尚未設定 Google Maps Embed API Key，請先至「GAS 後端與雲端同步」分頁填入 Maps API Key。</div>";
+   return;
+ }
+ ifr.removeAttribute("srcdoc");
+ ifr.src = "https://www.google.com/maps/embed/v1/streetview?key=" + encodeURIComponent(key) + "&location=" + target.lat + "," + target.lng + "&heading=" + (target.heading || 0) + "&pitch=" + (target.pitch || 0) + "&fov=" + (target.fov || 90);
+ }
+
+ function loadNodeIntoEditor(nodeId) {
+ activeEditingNodeId = nodeId;
+ var nd = getEditingNode();
+ if (!nd) return;
+ document.getElementById("node-editor-title").textContent = "編輯節點：" + nd.name;
+ document.getElementById("node-editor-id-badge").textContent = "編號：" + nd.id;
+ document.getElementById("node-quick-parse-input").value = "";
+ document.getElementById("node-f-name").value = nd.name || "";
+ document.getElementById("node-f-address").value = nd.address || "";
+ document.getElementById("node-f-lat").value = nd.lat;
+ document.getElementById("node-f-lng").value = nd.lng;
+ document.getElementById("node-f-heading").value = nd.heading !== undefined ? nd.heading : 0;
+ document.getElementById("node-f-pitch").value = nd.pitch !== undefined ? nd.pitch : 0;
+ document.getElementById("node-f-fov").value = nd.fov !== undefined ? nd.fov : 90;
+ document.getElementById("node-f-x").value = nd.x !== undefined ? nd.x : 50;
+ document.getElementById("node-f-y").value = nd.y !== undefined ? nd.y : 50;
+ document.getElementById("node-f-next").value = nd.next || "";
+ document.getElementById("node-f-left").value = nd.left || "";
+ document.getElementById("node-f-right").value = nd.right || "";
+ renderAdminNodesList();
+ refreshNodePreviewIframe(nd);
+ }
+
+ function renderAdminNodesList() {
+ var box = document.getElementById("admin-nodes-list");
+ if (!box) return;
+ var html = "";
+ for (var i = 0; i < nodesData.length; i++) {
+ var nd = nodesData[i];
+ var isCur = nd.id === activeEditingNodeId;
+ html += '<div data-pick-node="' + esc(nd.id) + '" style="padding:8px 10px; border-radius:8px; margin-bottom:6px; cursor:pointer; border:1.5px solid ' + (isCur ? 'var(--primary)' : 'var(--border)') + '; background:' + (isCur ? '#e6f4f1' : '#fff') + ';">' +
+ '<div style="font-weight:700; font-size:12.5px; color:var(--primary);">' + esc(nd.id) + ' · ' + esc(nd.name) + '</div>' +
+ '<div style="font-size:11px; color:var(--muted); margin-top:2px;">' + Number(nd.lat).toFixed(5) + ', ' + Number(nd.lng).toFixed(5) + '｜視角 ' + (nd.heading || 0) + '°</div>' +
+ '</div>';
+ }
+ box.innerHTML = html;
+ var rows = box.querySelectorAll("[data-pick-node]");
+ for (var r = 0; r < rows.length; r++) {
+ rows[r].addEventListener("click", function() {
+   loadNodeIntoEditor(this.getAttribute("data-pick-node"));
+ });
+ }
+ }
+
+ function applyCurrentNodeFormChanges() {
+ var nd = getEditingNode();
+ if (!nd) return false;
+ var nName = document.getElementById("node-f-name").value.trim();
+ var nAddr = document.getElementById("node-f-address").value.trim();
+ var nLat = parseFloat(document.getElementById("node-f-lat").value);
+ var nLng = parseFloat(document.getElementById("node-f-lng").value);
+ var nHead = parseFloat(document.getElementById("node-f-heading").value);
+ var nPitch = parseFloat(document.getElementById("node-f-pitch").value);
+ var nFov = parseFloat(document.getElementById("node-f-fov").value);
+ var nX = parseFloat(document.getElementById("node-f-x").value);
+ var nY = parseFloat(document.getElementById("node-f-y").value);
+ if (!nName) { alert("請輸入節點名稱。"); return false; }
+ if (isNaN(nLat) || isNaN(nLng)) { alert("請輸入有效的緯度與經度座標。"); return false; }
+ nd.name = nName;
+ nd.address = nAddr;
+ nd.lat = nLat;
+ nd.lng = nLng;
+ nd.heading = isNaN(nHead) ? 0 : nHead;
+ nd.pitch = isNaN(nPitch) ? 0 : nPitch;
+ nd.fov = isNaN(nFov) ? 90 : nFov;
+ nd.x = isNaN(nX) ? 50 : nX;
+ nd.y = isNaN(nY) ? 50 : nY;
+ nd.next = document.getElementById("node-f-next").value.trim() || nd.next;
+ nd.left = document.getElementById("node-f-left").value.trim() || nd.left;
+ nd.right = document.getElementById("node-f-right").value.trim() || nd.right;
+ saveLS("tvr_v669_nodes", nodesData);
+ renderAdminNodesList();
+ renderLandingMap();
+ return true;
+ }
+
  function bindAllEvents() {
  document.getElementById("btn-start-consent").addEventListener("click", openConsentModal);
  var btnOpenAdmin = document.getElementById("btn-open-admin");
@@ -1630,7 +1828,7 @@
  for (var k = 0; k < adminTabs.length; k++) adminTabs[k].classList.remove("active");
  this.classList.add("active");
  var tab = this.getAttribute("data-tab");
- var panels = ["gas", "rag", "survey", "logs"];
+ var panels = ["gas", "nodes", "rag", "survey", "logs"];
  for (var p = 0; p < panels.length; p++) {
  document.getElementById("admin-tab-" + panels[p]).classList.toggle("hidden", panels[p] !== tab);
  }
@@ -1847,6 +2045,83 @@
  renderAdminRagTable("all");
  fireBackendAsync({ action: "update_rag_sources", sources: ragSources });
  });
+ document.getElementById("btn-parse-node-coord").addEventListener("click", function() {
+ var raw = document.getElementById("node-quick-parse-input").value.trim();
+ if (!raw) return;
+ var mAt = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+ var mPair = raw.match(/(-?\d+\.\d+)\s*[,，\s]+\s*(-?\d+\.\d+)/);
+ var pick = mAt || mPair;
+ if (pick) {
+   document.getElementById("node-f-lat").value = pick[1];
+   document.getElementById("node-f-lng").value = pick[2];
+   alert("已擷取座標：" + pick[1] + ", " + pick[2]);
+ } else {
+   alert("無法從輸入內容辨識經緯度，請直接輸入「緯度, 經度」（例如 25.055361, 121.508410）。");
+ }
+ });
+ document.getElementById("btn-apply-node-edit").addEventListener("click", function() {
+ if (applyCurrentNodeFormChanges()) {
+   refreshNodePreviewIframe(getEditingNode());
+   document.getElementById("nodes-save-status").textContent = "已套用至本機節點清單（尚未同步後端，請按右上角「儲存全部節點並同步後端」）。";
+ }
+ });
+ document.getElementById("btn-preview-node-sv").addEventListener("click", function() {
+ applyCurrentNodeFormChanges();
+ refreshNodePreviewIframe(getEditingNode());
+ });
+ document.getElementById("btn-add-node").addEventListener("click", function() {
+ var nextIdx = nodesData.length + 1;
+ var newId = "N" + (nextIdx < 10 ? "0" + nextIdx : nextIdx);
+ while (nodesData.some(function(x) { return x.id === newId; })) {
+   nextIdx++;
+   newId = "N" + (nextIdx < 10 ? "0" + nextIdx : nextIdx);
+ }
+ var base = getEditingNode() || { lat: 25.057, lng: 121.510, heading: 90, x: 50, y: 50 };
+ nodesData.push({
+   id: newId,
+   name: "新節點（" + newId + "）",
+   address: "臺北市大同區迪化街一段",
+   lat: base.lat,
+   lng: base.lng,
+   heading: base.heading || 0,
+   pitch: 0,
+   fov: 90,
+   x: base.x || 50,
+   y: base.y || 50,
+   next: nodesData[0] ? nodesData[0].id : newId,
+   left: base.id || newId,
+   right: base.id || newId
+ });
+ saveLS("tvr_v669_nodes", nodesData);
+ loadNodeIntoEditor(newId);
+ renderLandingMap();
+ });
+ document.getElementById("btn-reset-nodes").addEventListener("click", function() {
+ if (!confirm("確定要還原為系統預設 20 個節點嗎？")) return;
+ nodesData = JSON.parse(JSON.stringify(DEFAULT_NODES));
+ saveLS("tvr_v669_nodes", nodesData);
+ activeEditingNodeId = nodesData[0].id;
+ loadNodeIntoEditor(activeEditingNodeId);
+ renderLandingMap();
+ });
+ document.getElementById("btn-save-nodes").addEventListener("click", function() {
+ applyCurrentNodeFormChanges();
+ var stEl = document.getElementById("nodes-save-status");
+ var serialized = JSON.stringify(nodesData);
+ saveLS("tvr_v669_nodes", nodesData);
+ renderLandingMap();
+ stEl.textContent = "正在同步節點設定至 GAS 後端...";
+ invokeBackend({
+   action: "save_admin_config",
+   adminEmail: appConfig.adminEmail,
+   config: { nodesJson: serialized }
+ }).then(function(d) {
+   stEl.textContent = (d && d.status === "ok") ? "✅ 已儲存全部節點並同步至 GAS 後端（所有受測者自動載入最新座標與視角）！" : "⚠️ 本機已儲存（GAS 未同步：" + (d && d.message ? d.message : "") + "）";
+ }).catch(function(e) {
+   stEl.textContent = "⚠️ 本機已儲存（離線或未連線後端：" + e.message + "）";
+ });
+ });
+
  document.getElementById("btn-reset-q").addEventListener("click", function() {
  if (!confirm("確定要將前後測完整題庫恢復為系統預設完整題庫嗎？")) return;
  surveyBank = { pre: DEFAULT_PRETEST_ITEMS, ueqs: DEFAULT_UEQS_ITEMS, dtpb: DEFAULT_POST_DTPB, postTb: DEFAULT_POST_TB, modality: DEFAULT_POST_MODALITY };
@@ -2095,6 +2370,7 @@
      if (d.adminHash) appConfig.adminHash = d.adminHash;
      if (d.missionHtml) { appConfig.missionHtml = d.missionHtml; renderLandingMission(); }
      if (d.consentText) appConfig.consentText = d.consentText;
+     if (d.nodesJson) { try { var parsedN2 = JSON.parse(d.nodesJson); if (Array.isArray(parsedN2) && parsedN2.length > 0) { nodesData = parsedN2; saveLS("tvr_v669_nodes", nodesData); renderLandingMap(); } } catch(e){} }
      saveLS("tvr_v66_cfg", appConfig);
      checkAdminHashTrigger();
    }
