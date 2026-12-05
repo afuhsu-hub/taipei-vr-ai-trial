@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.6｜大稻埕 360° 實景AI 導覽行前體驗</title>
+<title>Taipei VR Trial v6.6.4｜大稻埕 360° 實景AI 導覽行前體驗</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -144,12 +144,7 @@
  <p class="hero-desc">
  本研究探討「有明確目的之行前規劃階段」中，使用者透過 <strong>Google 360° 實景街景</strong> 與「AI導覽員」協作時的信任機制。為確保資料來源之原始性，系統採用<strong>原始網頁檢索與未改寫純文字暫存</strong>，所有回答皆直接追溯「官方資料」與「社群評論」兩大類原始網頁。
  </p>
- <div class="mission-box">
- <h3>本次體驗任務說明（請使用電腦瀏覽器操作）</h3>
- <p>
- 使用電腦瀏覽器為介面，以 360° 街景進行目的性行為的行前體驗情境：<strong>請在10分鐘內透過360° 街景與左下角AI導覽員詢問與探索大稻埕，挑選 3 個最符合您需求的景點加入行程</strong>，完成後即可進入配對後測問卷。
- </p>
- </div>
+ <div class="mission-box" id="landing-mission-box"></div>
  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
  <button type="button" class="btn btn-primary" id="btn-start-consent">閱讀研究同意書並開始體驗</button>
@@ -407,7 +402,7 @@
  <button type="button" class="admin-tab active" data-tab="gas">GAS 後端與雲端同步</button>
  <button type="button" class="admin-tab" data-tab="rag">原始網址目錄與文本暫存查核</button>
  <button type="button" class="admin-tab" data-tab="survey">前後測問卷完整題庫管理</button>
- <button type="button" class="admin-tab" data-tab="logs">受測紀錄、同意書與 CSV 匯出</button>
+ <button type="button" class="admin-tab" data-tab="logs">任務說明、同意書與 CSV 匯出</button>
  </div>
 
  <div id="admin-tab-gas" class="admin-panel">
@@ -501,11 +496,26 @@
  </div>
 
  <div id="admin-tab-logs" class="admin-panel hidden">
+ <h3 style="color:var(--primary); margin-bottom:6px;">首頁「本次體驗任務說明」修訂（支援即時預覽與同步至 GAS 後端）</h3>
+ <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">可直接修改下方情境描述、三步驟說明與注意事項（支援基本 HTML 排版標籤如 <code>&lt;strong&gt;</code>、<code>&lt;ol&gt;</code>、<code>&lt;li&gt;</code>），儲存後所有開啟首頁的受測者將自動載入最新說明。</p>
+ <div class="form-group">
+ <textarea id="cfg-mission-html" rows="9" style="font-family:monospace; font-size:12.5px; line-height:1.5;"></textarea>
+ </div>
+ <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+ <button type="button" class="btn btn-primary btn-sm" id="btn-save-mission">💾 儲存任務說明並同步至後端</button>
+ <button type="button" class="btn btn-outline btn-sm" id="btn-reset-mission">🔄 恢復預設三步驟說明</button>
+ <span id="mission-save-status" style="font-size:12.5px; font-weight:600; color:var(--accent);"></span>
+ </div>
+ <div style="margin-bottom:20px;">
+ <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">即時預覽效果：</div>
+ <div class="mission-box" id="admin-mission-preview" style="margin-bottom:0;"></div>
+ </div>
+ <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
  <h3 style="color:var(--primary); margin-bottom:10px;">研究同意書修訂</h3>
  <div class="form-group">
  <textarea id="cfg-consent-text" rows="5"></textarea>
  </div>
- <button type="button" class="btn btn-primary btn-sm" id="btn-save-consent" style="margin-bottom:20px;">儲存同意書內容</button>
+ <button type="button" class="btn btn-primary btn-sm" id="btn-save-consent" style="margin-bottom:20px;">💾 儲存同意書並同步至後端</button>
  <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
  <h3 style="color:var(--primary);">受測者一對一對齊紀錄（本機備份與 CSV 匯出）</h3>
@@ -540,6 +550,14 @@
  var DEFAULT_ADMIN_EMAIL = "admin@example.edu";
  var DEFAULT_CONTACT_EMAIL = "researcher@example.edu";
  var DEFAULT_ADMIN_HASH = "#admin";
+ var DEFAULT_MISSION_HTML = '<h3>本次體驗任務說明（請使用電腦瀏覽器操作）</h3>\n' +
+ '<p style="margin-bottom:8px;"><strong>體驗情境：</strong>假設您正準備安排一趟「大稻埕文化深度走讀」，希望在出發前透過電腦瀏覽器結合 360° 實景街景與 AI 導覽員，完成有明確規劃目標的行程篩選。</p>\n' +
+ '<ol style="margin:0 0 10px 20px; padding:0; font-size:13.5px; color:#78350f; line-height:1.75;">\n' +
+ '  <li><strong>步驟一｜閱讀同意書與前測問卷（約 2 分鐘）：</strong>點選下方按鈕閱讀並同意研究說明，完成基本背景與 AI 使用經驗前測。</li>\n' +
+ '  <li><strong>步驟二｜10 分鐘 360° 實景探索與挑選 3 個景點：</strong>進入大稻埕 360° 街景後，可移動街景或點擊右下角定位圖瞬移，並向左下角「AI導覽員」提問與檢視原始網頁來源，從中<strong>挑選 3 個最符合您需求的景點加入行程</strong>。</li>\n' +
+ '  <li><strong>步驟三｜填寫配對後測問卷（約 3–5 分鐘）：</strong>選滿 3 個景點（或滿 10 分鐘）後，點擊畫面上方「完成探索 → 後測」填寫體驗與信任評估問卷即完成。</li>\n' +
+ '</ol>\n' +
+ '<div style="font-size:12.5px; color:#92400e; background:rgba(255,255,255,0.65); padding:8px 11px; border-radius:8px; border:1px dashed #f59e0b;"><strong>💡 操作注意事項：</strong>全程採匿名編號紀錄（不蒐集個資）；建議使用<strong>電腦版 Chrome 或 Edge 瀏覽器</strong>（若體驗語音提問請允許麥克風權限），操作中可隨時關閉視窗退出。</div>';
  var DEFAULT_CONSENT = "【研究計畫名稱】生成式 AI 服務之信任機制研究：以人機迴圈 (HITL) 與負責任 AI (RAI) 支援有明確目的之行前規劃體驗\n【研究機構與研究者】國立臺北科技大學 設計學院 研究團隊（聯絡信箱：{CONTACT_EMAIL}）\n\n一、研究目的與零人工干預原則：\n本研究探討使用者在「有明確目的之行前規劃階段」中，透過電腦瀏覽器操作 360° 實景街景並與「AI導覽員」互動時，對於不同資料來源（官方資料、社群評論）之信任感與決策主導權。本系統不採用研究者改寫之文本，而是直接由原始網頁擷取未經改寫之內容並附上原始網址供您直接查核。\n\n二、體驗任務：\n請在10分鐘內透過360° 街景與左下角AI導覽員詢問與探索大稻埕，挑選 3 個最符合您需求的景點加入行程，並填寫配對後測問卷。\n\n三、隱私保護與自願退出：\n系統自動產生匿名受測編號（TVR-YYYYMMDD-XXXX）以一對一對齊紀錄，不蒐集姓名或可識別個資；您可隨時關閉視窗退出研究。";
 
  var DEFAULT_PRETEST_ITEMS = [
@@ -634,6 +652,7 @@
    adminEmail: DEFAULT_ADMIN_EMAIL,
    contactEmail: DEFAULT_CONTACT_EMAIL,
    adminHash: DEFAULT_ADMIN_HASH,
+   missionHtml: DEFAULT_MISSION_HTML,
    consentText: DEFAULT_CONSENT
  });
  if (!appConfig.gasUrl || appConfig.gasUrl.indexOf("https://") !== 0) {
@@ -709,6 +728,13 @@
  }
  }
  return out;
+ }
+
+ function renderLandingMission() {
+ var box = document.getElementById("landing-mission-box");
+ if (box) {
+   box.innerHTML = (appConfig.missionHtml && appConfig.missionHtml.trim()) ? appConfig.missionHtml : DEFAULT_MISSION_HTML;
+ }
  }
 
  function renderLandingMap() {
@@ -1256,6 +1282,9 @@
  document.getElementById("cfg-admin-email").value = appConfig.adminEmail || DEFAULT_ADMIN_EMAIL;
  document.getElementById("cfg-contact-email").value = appConfig.contactEmail || DEFAULT_CONTACT_EMAIL;
  document.getElementById("cfg-admin-hash").value = appConfig.adminHash || DEFAULT_ADMIN_HASH;
+ var curMission = (appConfig.missionHtml && appConfig.missionHtml.trim()) ? appConfig.missionHtml : DEFAULT_MISSION_HTML;
+ document.getElementById("cfg-mission-html").value = curMission;
+ document.getElementById("admin-mission-preview").innerHTML = curMission;
  document.getElementById("cfg-consent-text").value = appConfig.consentText || DEFAULT_CONSENT;
  }
 
@@ -1288,6 +1317,8 @@
      if (bc.contactEmail) appConfig.contactEmail = bc.contactEmail;
      if (bc.adminHash) appConfig.adminHash = bc.adminHash;
      if (bc.mapsKey) appConfig.mapsKey = bc.mapsKey;
+     if (bc.missionHtml) appConfig.missionHtml = bc.missionHtml;
+     if (bc.consentText) appConfig.consentText = bc.consentText;
      enterAdminDashboard(appConfig.adminEmail);
    } else if (res && res.message && res.message.indexOf("未通過") !== -1) {
      alert(res.message);
@@ -1578,6 +1609,7 @@
  document.getElementById("btn-exit-admin").addEventListener("click", function() {
  document.getElementById("view-admin").classList.add("hidden");
  document.getElementById("view-landing").classList.remove("hidden");
+ renderLandingMission();
  renderLandingMap();
  });
 
@@ -1821,10 +1853,44 @@
  saveLS("tvr_v64_srv", surveyBank);
  renderAdminSurveyEditor();
  });
- document.getElementById("btn-save-consent").addEventListener("click", function() {
- appConfig.consentText = document.getElementById("cfg-consent-text").value;
+ document.getElementById("cfg-mission-html").addEventListener("input", function() {
+ document.getElementById("admin-mission-preview").innerHTML = this.value;
+ });
+ document.getElementById("btn-reset-mission").addEventListener("click", function() {
+ if (!confirm("確定要將首頁任務說明恢復為預設三步驟版本嗎？")) return;
+ document.getElementById("cfg-mission-html").value = DEFAULT_MISSION_HTML;
+ document.getElementById("admin-mission-preview").innerHTML = DEFAULT_MISSION_HTML;
+ });
+ document.getElementById("btn-save-mission").addEventListener("click", function() {
+ var stEl = document.getElementById("mission-save-status");
+ var val = document.getElementById("cfg-mission-html").value.trim() || DEFAULT_MISSION_HTML;
+ appConfig.missionHtml = val;
  saveLS("tvr_v66_cfg", appConfig);
- alert("研究同意書已更新！");
+ renderLandingMission();
+ stEl.textContent = "正在同步至 GAS 後端...";
+ invokeBackend({
+   action: "save_admin_config",
+   adminEmail: appConfig.adminEmail,
+   config: { missionHtml: val }
+ }).then(function(d) {
+   stEl.textContent = (d && d.status === "ok") ? "✅ 已儲存並同步至 GAS 後端（所有受測者首頁即時生效）！" : "⚠️ 本機已儲存（GAS 未同步）";
+ }).catch(function() {
+   stEl.textContent = "✅ 本機已儲存（離線模式）";
+ });
+ });
+ document.getElementById("btn-save-consent").addEventListener("click", function() {
+ var val = document.getElementById("cfg-consent-text").value;
+ appConfig.consentText = val;
+ saveLS("tvr_v66_cfg", appConfig);
+ invokeBackend({
+   action: "save_admin_config",
+   adminEmail: appConfig.adminEmail,
+   config: { consentText: val }
+ }).then(function(d) {
+   alert((d && d.status === "ok") ? "研究同意書已儲存並同步至 GAS 後端！" : "研究同意書已儲存於本機！");
+ }).catch(function() {
+   alert("研究同意書已儲存於本機！");
+ });
  });
  document.getElementById("btn-export-csv").addEventListener("click", function() {
  if (participantRecords.length === 0 && session.hitlEvents.length === 0) {
@@ -2027,6 +2093,8 @@
      if (d.mapsKey) appConfig.mapsKey = d.mapsKey;
      if (d.contactEmail && d.contactEmail !== "researcher@example.edu") appConfig.contactEmail = d.contactEmail;
      if (d.adminHash) appConfig.adminHash = d.adminHash;
+     if (d.missionHtml) { appConfig.missionHtml = d.missionHtml; renderLandingMission(); }
+     if (d.consentText) appConfig.consentText = d.consentText;
      saveLS("tvr_v66_cfg", appConfig);
      checkAdminHashTrigger();
    }
@@ -2035,6 +2103,7 @@
 
  function boot() {
  bindAllEvents();
+ renderLandingMission();
  renderLandingMap();
  checkAdminHashTrigger();
  window.addEventListener("hashchange", checkAdminHashTrigger);
