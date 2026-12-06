@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.6.9｜大稻埕 360° 實景AI 導覽行前體驗</title>
+<title>Taipei VR Trial v6.7.0｜大稻埕 360° 實景AI 導覽行前體驗</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -199,8 +199,13 @@
  <h2 style="color:var(--primary); font-size:22px; margin-bottom:6px;">大稻埕 360° 實景導覽前測問卷</h2>
  <p style="font-size:13.5px; color:var(--muted); margin-bottom:18px;">請依您目前的真實情況點選作答（所有題項皆為點選式設計）。</p>
  <div class="q-block">
- <div class="q-title"><span class="q-tag">必填</span>1. 您的年齡分群（依 2026 年基準三層數位世代）</div>
- <div class="option-grid" id="pre-age-grid"></div>
+ <div class="q-title"><span class="q-tag">必填</span>1. 您的出生西元年</div>
+ <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+   <select id="pre-birth-year-select" style="max-width:240px; border:1.5px solid var(--border); border-radius:10px; padding:10px 12px; font-size:14px; font-weight:600; background:#fff; color:var(--text);">
+     <option value="">請選擇出生西元年...</option>
+   </select>
+   <span style="font-size:12.5px; color:var(--muted);">（請選擇西元出生年份，例如 1995）</span>
+ </div>
  </div>
  <div class="q-block">
  <div class="q-title"><span class="q-tag">必填</span>2. 您的最高學歷</div>
@@ -759,7 +764,7 @@
  var pendingErrorNodeId = "";
 
  var session = {
- pid: "", scenarioGroup: "A", ageCohort: "", educationLevel: "", aiUsageFreq: "", preAnswers: {},
+ pid: "", scenarioGroup: "A", birthYear: "", ageCohort: "", educationLevel: "", aiUsageFreq: "", preAnswers: {},
  currentNodeId: "N03", nodeHistory: [], nodeEnterTs: 0,
  dwellByNode: {},
  aiQuestionsByNode: {},
@@ -934,11 +939,26 @@
 
  function renderPreTestForm() {
  document.getElementById("pretest-pid-badge").textContent = "匿名編號：" + session.pid;
- renderOptionCards("pre-age-grid", [
- "18–31 歲（數位原住民，1995 年及以後）",
- "32–45 歲（數位跨界者，1981–1994 年）",
- "46 歲以上（數位移民，1980 年及以前）"
- ], function(v) { session.ageCohort = v; });
+ var bySel = document.getElementById("pre-birth-year-select");
+ bySel.innerHTML = '<option value="">請選擇出生西元年...</option>';
+ for (var yr = 2008; yr >= 1940; yr--) {
+   var optEl = document.createElement("option");
+   optEl.value = String(yr);
+   optEl.textContent = "西元 " + yr + " 年";
+   bySel.appendChild(optEl);
+ }
+ bySel.onchange = function() {
+   var yVal = Number(this.value);
+   if (!yVal) {
+     session.birthYear = "";
+     session.ageCohort = "";
+     return;
+   }
+   var age2026 = 2026 - yVal;
+   var binaryGroup = (yVal >= 1995) ? "數位原住民(1995後)" : "數位移民(1994前)";
+   session.birthYear = String(yVal);
+   session.ageCohort = yVal + "年(" + age2026 + "歲|" + binaryGroup + ")";
+ };
 
  renderOptionCards("pre-edu-grid", [
  "高中以下",
@@ -958,7 +978,7 @@
 
  function submitPreTest() {
  if (!session.ageCohort || !session.educationLevel || !session.aiUsageFreq) {
- alert("請先點選您的年齡分群、最高學歷與生成式 AI 使用頻率。");
+ alert("請先選擇您的出生西元年，並點選最高學歷與生成式 AI 使用頻率。");
  return;
  }
  for (var i = 0; i < surveyBank.pre.length; i++) {
@@ -1616,7 +1636,7 @@
  tbl.innerHTML = "<tr><td>尚無本機受測紀錄（GAS 連線後會即時寫入 Google Sheets）。</td></tr>";
  return;
  }
- var h = "<tr><th>編號</th><th>世代</th><th>精選景點</th><th>停留秒數</th><th>信任偏好</th></tr>";
+ var h = "<tr><th>編號</th><th>出生年 / 世代歸類</th><th>精選景點</th><th>停留秒數</th><th>信任偏好</th></tr>";
  for (var i = 0; i < participantRecords.length; i++) {
  var r = participantRecords[i];
  h += "<tr><td><strong>" + esc(r.pid) + "</strong></td><td>" + esc(r.ageCohort) + "</td><td>" + esc((r.selectedSpots || []).join("、")) + "</td><td>" + r.totalDwellSec + "s</td><td>" + esc(r.postAnswers ? r.postAnswers.trustPref : "") + "</td></tr>";
