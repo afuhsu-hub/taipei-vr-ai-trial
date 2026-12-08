@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.7.0｜大稻埕 360° 實景AI 導覽行前體驗</title>
+<title>Taipei VR Trial v6.7.2 (Formal Study)｜大稻埕 360° 實景AI 導覽行前體驗</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -457,8 +457,8 @@
  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px;">
    <button type="button" class="btn btn-primary" id="btn-save-api">💾 儲存設定並同步至 GAS 後端</button>
    <button type="button" class="btn btn-accent" id="btn-test-gas">🔌 測試 GAS 連線</button>
-   <button type="button" class="btn btn-outline" id="btn-init-sheets">📊 自動建立試算表 6 張工作表</button>
-   <button type="button" class="btn btn-outline" id="btn-backup-drive">☁️ 一鍵備份全庫至 Google 雲端硬碟</button>
+   <button type="button" class="btn btn-outline" id="btn-init-sheets">📊 自動建立試算表工作表（正式版＋Pilot 分離）</button>
+   <button type="button" class="btn btn-outline" id="btn-backup-drive">☁️ 獨立備份正式版受測紀錄至雲端硬碟</button>
  </div>
  <div id="gas-test-result" style="font-size:13px; font-weight:600; margin-top:10px; color:var(--primary);"></div>
  </div>
@@ -989,6 +989,7 @@
  }
  fireBackendAsync({
  action: "save_pretest",
+ studyPhase: "formal",
  participantId: session.pid,
  scenarioGroup: session.scenarioGroup,
  ageCohort: session.ageCohort,
@@ -1065,6 +1066,7 @@
  renderMiniMap();
  fireBackendAsync({
  action: "log_hitl",
+ studyPhase: "formal",
  participantId: session.pid || "ANON",
  nodeId: node.id, nodeName: node.name,
  eventType: "node_visit", modality: trigger || "nav",
@@ -1285,7 +1287,8 @@
  renderMiniMap();
  showToast("已加入行程：" + spotName + " (" + session.selectedSpots.length + "/3)");
  fireBackendAsync({
- action: "log_hitl", participantId: session.pid || "ANON",
+ action: "log_hitl",
+ studyPhase: "formal", participantId: session.pid || "ANON",
  nodeId: session.currentNodeId, nodeName: getNode(session.currentNodeId).name,
  eventType: "hitl_accept_spot", modality: src, userQuery: "", sourceCategory: "", hitlAction: "accept_" + spotName
  });
@@ -1372,7 +1375,8 @@
  saveLS("tvr_v54_rec", participantRecords);
 
  fireBackendAsync({
- action: "save_posttest", participantId: session.pid, scenarioGroup: session.scenarioGroup,
+ action: "save_posttest",
+ studyPhase: "formal", participantId: session.pid, scenarioGroup: session.scenarioGroup,
  missionCompleted: rec.missionCompleted, selectedSpots: session.selectedSpots, totalDwellSec: totalSec,
  ueqs: session.postAnswers.ueqs, dtpbHitl: session.postAnswers.dtpb, postTb: session.postAnswers.postTb,
  trustSourcePreference: session.postAnswers.trustPref, modalityEval: session.postAnswers.modality, openFeedback: openFb
@@ -1782,7 +1786,8 @@
  if (!detail) { alert("請填寫疑慮或錯誤說明。"); return; }
  var n = getNode(pendingErrorNodeId || session.currentNodeId);
  session.errorReports.push({ ts: new Date().toISOString(), nodeId: n.id, detail: detail });
- fireBackendAsync({ action: "report_error", participantId: session.pid || "ANON", nodeId: n.id, nodeName: n.name, channel: "hitl_flag", detail: detail });
+ fireBackendAsync({ action: "report_error",
+ studyPhase: "formal", participantId: session.pid || "ANON", nodeId: n.id, nodeName: n.name, channel: "hitl_flag", detail: detail });
  document.getElementById("modal-error").classList.add("hidden");
  showToast("已記錄錯誤回報！");
  });
@@ -1931,7 +1936,7 @@
  document.getElementById("btn-backup-drive").addEventListener("click", function() {
  var resEl = document.getElementById("gas-test-result");
  resEl.textContent = "備份中...";
- invokeBackend({ action: "backup_drive" }).then(function(d) {
+ invokeBackend({ action: "backup_drive", studyPhase: "formal" }).then(function(d) {
  if (d && d.status === "ok") {
  resEl.innerHTML = "已備份至雲端硬碟：<a href='" + esc(d.fileUrl) + "' target='_blank'>" + esc(d.fileName) + "</a>";
  } else {
