@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.7.2 (Phase 1 Pilot Study)｜大稻埕 360° 實景AI 導覽專家前測</title>
+<title>Taipei VR Trial v6.7.3 (Phase 1 Pilot Study)｜大稻埕 360° 實景AI 導覽專家前測</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -692,10 +692,15 @@
  </div>
  <button type="button" class="btn btn-primary btn-sm" id="btn-save-consent" style="margin-bottom:20px;">💾 儲存同意書並同步至後端</button>
  <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
- <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
- <h3 style="color:var(--primary);">受測者一對一對齊紀錄（本機備份與 CSV 匯出）</h3>
- <button type="button" class="btn btn-accent btn-sm" id="btn-export-csv">匯出受測者與 HITL 完整 CSV</button>
+ <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+ <h3 style="color:var(--primary);">Phase 1 Pilot 雲端與本機受測紀錄（支援 Google 試算表同步與一鍵清場）</h3>
+ <div style="display:flex; gap:8px; flex-wrap:wrap;">
+   <button type="button" class="btn btn-primary btn-sm" id="btn-sync-cloud-records">☁️ 從 Google 試算表同步雲端紀錄</button>
+   <button type="button" class="btn btn-accent btn-sm" id="btn-export-csv">📥 匯出受測者與 HITL 完整 CSV</button>
+   <button type="button" class="btn btn-danger btn-sm" id="btn-clear-test-records">🧹 清除測試資料列（保留標題列）</button>
  </div>
+ </div>
+ <div id="cloud-records-status" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">提示：跨裝置或無痕視窗施測的紀錄皆存於 Google 試算表，點擊「☁️ 從 Google 試算表同步雲端紀錄」即可載入全體樣本並匯出完整 CSV。</div>
  <div style="overflow-x:auto;">
  <table class="data-table" id="admin-logs-table"></table>
  </div>
@@ -1530,6 +1535,7 @@
  renderAdminRagTable("all");
  renderAdminSurveyEditor();
  renderAdminLogs();
+ syncCloudRecordsFromSheet(true);
  }
 
  function verifyAdminLogin() {
@@ -1863,6 +1869,43 @@
  renderAdminNodesList();
  renderLandingMap();
  return true;
+ }
+
+
+ function syncCloudRecordsFromSheet(silent) {
+ var stEl = document.getElementById("cloud-records-status");
+ if (stEl && !silent) stEl.textContent = "正在從 Google 試算表讀取全體受測者與 HITL 雲端紀錄...";
+ invokeBackend({
+   action: "get_cloud_records",
+   studyPhase: "pilot",
+   adminEmail: appConfig.adminEmail
+ }).then(function(d) {
+   if (d && d.status === "ok" && Array.isArray(d.records)) {
+     // Merge cloud records with any unsynced local-only records by PID (cloud takes precedence)
+     var cloudMap = {};
+     for (var i = 0; i < d.records.length; i++) {
+       cloudMap[d.records[i].pid] = d.records[i];
+     }
+     var mergedList = d.records.slice();
+     for (var j = 0; j < participantRecords.length; j++) {
+       var loc = participantRecords[j];
+       if (loc && loc.pid && !cloudMap[loc.pid]) {
+         mergedList.push(loc);
+       }
+     }
+     participantRecords = mergedList;
+     saveLS("tvr_v672_pilot_rec", participantRecords);
+     renderAdminLogs();
+     var c = d.counts || {};
+     if (stEl) {
+       stEl.innerHTML = "✅ 已同步雲端最新紀錄：共 <strong>" + participantRecords.length + "</strong> 筆受測者（前測列：" + (c.preRows || 0) + "｜後測列：" + (c.postRows || 0) + "｜HITL 日誌：" + (c.hitlRows || 0) + "｜錯誤回報：" + (c.errRows || 0) + "），現在可直接點「📥 匯出受測者與 HITL 完整 CSV」！";
+     }
+   } else if (!silent && stEl) {
+     stEl.textContent = "⚠️ 雲端同步提示：" + (d && d.message ? d.message : "無法取得雲端資料");
+   }
+ }).catch(function(err) {
+   if (!silent && stEl) stEl.textContent = "❌ 雲端同步失敗：" + err.message;
+ });
  }
 
  function bindAllEvents() {
@@ -2344,6 +2387,55 @@
    alert("研究同意書已儲存於本機！");
  });
  });
+ document.getElementById("btn-sync-cloud-records").addEventListener("click", function() {
+ syncCloudRecordsFromSheet(false);
+ });
+ document.getElementById("btn-clear-test-records").addEventListener("click", function() {
+ var pidInput = prompt(
+   "【清除測試資料列（保留第 1 列標題列）】\n" +
+   "• 若要清除「全部測試資料列」，請直接輸入 ALL\n" +
+   "• 若只想刪除特定一筆測試編號，請輸入該 PID（例如 TVR-20261214-1234）\n\n" +
+   "（系統在刪除前會自動先備份一份 JSON 至 Google 雲端硬碟）",
+   "ALL"
+ );
+ if (pidInput === null) return;
+ var target = pidInput.trim();
+ if (!target) return;
+ var confirmMsg = (target === "ALL")
+   ? "⚠️ 確定要清空 Google 試算表與本機快取中「所有」測試資料列嗎？（第 1 列標題列會保留，且刪除前會自動備份）"
+   : ("確定要刪除受測編號「" + target + "」的所有資料列嗎？");
+ if (!confirm(confirmMsg)) return;
+
+ var stEl = document.getElementById("cloud-records-status");
+ if (stEl) stEl.textContent = "正在先備份雲端資料並清除測試資料列，請稍候...";
+ invokeBackend({
+   action: "clear_test_records",
+   studyPhase: "pilot",
+   adminEmail: appConfig.adminEmail,
+   targetPid: target
+ }).then(function(d) {
+   if (d && d.status === "ok") {
+     if (target === "ALL") {
+       participantRecords = [];
+       session.hitlEvents = [];
+     } else {
+       participantRecords = participantRecords.filter(function(r) { return r.pid !== target; });
+       session.hitlEvents = session.hitlEvents.filter(function(ev) { return ev.pid !== target; });
+     }
+     saveLS("tvr_v672_pilot_rec", participantRecords);
+     renderAdminLogs();
+     if (stEl) stEl.textContent = "✅ " + (d.message || "測試資料列已清除！");
+     alert(d.message || "測試資料列已清除！");
+   } else {
+     if (stEl) stEl.textContent = "❌ 清除失敗：" + (d && d.message ? d.message : "");
+     alert("清除失敗：" + (d && d.message ? d.message : ""));
+   }
+ }).catch(function(err) {
+   if (stEl) stEl.textContent = "❌ 連線失敗：" + err.message;
+   alert("連線失敗：" + err.message);
+ });
+ });
+
  document.getElementById("btn-export-csv").addEventListener("click", function() {
  if (participantRecords.length === 0 && session.hitlEvents.length === 0) {
  alert("尚無本機受測紀錄或 HITL 互動紀錄可匯出。");
