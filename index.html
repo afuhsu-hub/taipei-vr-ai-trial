@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.7.3 (Formal Study)｜大稻埕 360° 實景AI 導覽行前體驗</title>
+<title>Taipei VR Trial v6.8.0 (Formal Study)｜大稻埕 360° 實景AI 導覽行前體驗</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -228,9 +228,10 @@
  <iframe id="sv-iframe" allowfullscreen loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
  <div class="vr-hud-top">
  <span class="hud-pill" id="hud-node-name">載入中...</span>
- <span class="hud-pill hud-timer" id="hud-timer">10:00</span>
+ <span class="hud-pill hud-timer" id="hud-timer">已體驗 00:00 (需滿 05:00)</span>
+ <span class="hud-pill" id="hud-ai-count-pill" style="background:rgba(59,130,246,0.3); color:#bfdbfe;">AI互動 (0/10)</span>
  <span class="hud-pill hud-itinerary" id="hud-itinerary-pill">我的行程 (0/3)</span>
- <button type="button" class="hud-finish-btn" id="btn-finish-vr">完成探索 → 後測</button>
+ <button type="button" class="hud-finish-btn" id="btn-finish-vr" style="opacity:0.78;">完成探索 → 後測</button>
  </div>
  <div id="node-toast" class="node-toast"></div>
  <div class="vr-nav-bar">
@@ -377,6 +378,36 @@
  <div class="q-title"><span class="q-tag">選填</span>五、開放回饋</div>
  <textarea id="post-open-feedback" rows="3" style="width:100%; border:1.5px solid var(--border); border-radius:10px; padding:10px; font-size:13.5px;" placeholder="針對 10 分鐘 3 景點規劃任務、Google 360° 街景、即時原始網頁引用或來源查核機制的建議..."></textarea>
  </div>
+
+ <div class="q-block" style="background:#f0fdf4; border:1.5px solid #86efac; margin-top:16px;">
+   <div class="q-title" style="color:#166534; margin-bottom:6px;"><span class="q-tag" style="background:#dcfce7; color:#166534;">訪談邀請 · 選填</span>一對一半結構式深度訪談邀約（約 25–30 分鐘）</div>
+   <p style="font-size:13px; color:#334155; line-height:1.65; margin-bottom:10px;">
+     為進一步深入了解您對 360° 實景導航、雙源檢索信任線索與人機協作流程的專業建議，我們將從前測專家名單中邀請 6–8 位進行<strong>線上或實體一對一半結構式訪談（約 25–30 分鐘）</strong>。若您願意接受後續訪談邀約，請勾選下方選項並留下聯絡方式（僅供研究團隊聯繫訪談使用，絕不對外公開）：
+   </p>
+   <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:#1e3a5f; cursor:pointer; margin-bottom:10px;">
+     <input type="checkbox" id="chk-interview-optin" style="width:17px; height:17px; accent-color:#2e8b76;" />
+     <span>我願意接受後續一對一半結構式訪談邀約</span>
+   </label>
+   <div id="interview-contact-fields" class="hidden" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; padding-top:8px; border-top:1px dashed #bbf7d0;">
+     <div>
+       <label style="display:block; font-size:12.5px; font-weight:700; color:#1e3a5f; margin-bottom:4px;">1. 您的姓氏（必填，例如：陳）</label>
+       <input type="text" id="iv-surname" placeholder="請輸入姓氏" style="width:100%; border:1.5px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:13.5px; background:#fff;" />
+     </div>
+     <div>
+       <label style="display:block; font-size:12.5px; font-weight:700; color:#1e3a5f; margin-bottom:4px;">2. 稱謂（必選）</label>
+       <select id="iv-title" style="width:100%; border:1.5px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:13.5px; background:#fff;">
+         <option value="">請選擇稱謂...</option>
+         <option value="先生">先生</option>
+         <option value="小姐">小姐</option>
+       </select>
+     </div>
+     <div>
+       <label style="display:block; font-size:12.5px; font-weight:700; color:#1e3a5f; margin-bottom:4px;">3. 聯絡 Email（必填）</label>
+       <input type="email" id="iv-email" placeholder="example@domain.com" style="width:100%; border:1.5px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:13.5px; background:#fff;" />
+     </div>
+   </div>
+ </div>
+
  <div style="text-align:right; margin-top:20px;">
  <button type="button" class="btn btn-accent" id="btn-submit-posttest">送出後測問卷並完成研究</button>
  </div>
@@ -658,7 +689,7 @@
  '<p style="margin-bottom:8px;"><strong>體驗情境：</strong>假設您正準備安排一趟「大稻埕文化深度走讀」，希望在出發前透過電腦瀏覽器結合 360° 實景街景與 AI 導覽員，完成有明確規劃目標的行程篩選。</p>\n' +
  '<ol style="margin:0 0 10px 20px; padding:0; font-size:13.5px; color:#78350f; line-height:1.75;">\n' +
  '  <li><strong>步驟一｜閱讀同意書與前測問卷（約 2 分鐘）：</strong>點選下方按鈕閱讀並同意研究說明，完成基本背景與 AI 使用經驗前測。</li>\n' +
- '  <li><strong>步驟二｜10 分鐘 360° 實景探索與挑選 3 個景點：</strong>進入大稻埕 360° 街景後，可移動街景或點擊右下角定位圖瞬移，並向左下角「AI導覽員」提問與檢視原始網頁來源，從中<strong>挑選 3 個最符合您需求的景點加入行程</strong>。</li>\n' +
+ '  <li><strong>步驟二｜360° 實景探索與挑選 3 個景點（至少體驗滿 5 分鐘，預計 10 分鐘）：</strong>進入大稻埕 360° 街景後，可移動街景或點擊右下角定位圖瞬移，並向左下角「AI導覽員」累積<strong>至少 10 次提問互動</strong>與檢視原始網頁來源，從中<strong>挑選 3 個最符合您需求的景點加入行程</strong>，達標後即可進入後測問卷。</li>\n' +
  '  <li><strong>步驟三｜填寫配對後測問卷（約 3–5 分鐘）：</strong>選滿 3 個景點（或滿 10 分鐘）後，點擊畫面上方「完成探索 → 後測」填寫體驗與信任評估問卷即完成。</li>\n' +
  '</ol>\n' +
  '<div style="font-size:12.5px; color:#92400e; background:rgba(255,255,255,0.65); padding:8px 11px; border-radius:8px; border:1px dashed #f59e0b;"><strong>💡 操作注意事項：</strong>全程採匿名編號紀錄（不蒐集個資）；建議使用<strong>電腦版 Chrome 或 Edge 瀏覽器</strong>（若體驗語音提問請允許麥克風權限），操作中可隨時關閉視窗退出。</div>';
@@ -777,7 +808,7 @@
  selectedSpotQuestionCounts: {},
  chatHistory: [], hitlEvents: [], errorReports: [],
  modalityCounts: { text: 0, voice: 0, sourceCompare: 0 },
- timerSec: 600, timerHandle: null,
+ vrStartTs: 0, activeElapsedSec: 0, lastActivityTs: 0, aiInteractionsCount: 0, isSubmittingPost: false, timerSec: 600, timerHandle: null,
  postAnswers: { ueqs: {}, dtpb: {}, postTb: {}, modality: {}, trustPref: "" }
  };
 
@@ -1012,15 +1043,23 @@
  var dot = document.getElementById("gas-status-dot");
  dot.textContent = (hasGasBridge() || appConfig.gasUrl) ? "情境×意圖 RAG 已啟用" : "待設定 GAS 網址";
 
+ session.vrStartTs = Date.now();
+ session.lastActivityTs = Date.now();
+ session.activeElapsedSec = 0;
+ session.aiInteractionsCount = 0;
+ session.isSubmittingPost = false;
  session.timerSec = 600;
  updateTimerDisplay();
  if (session.timerHandle) clearInterval(session.timerHandle);
  session.timerHandle = setInterval(function() {
- session.timerSec--;
+ // Only count active seconds when page is visible and user was active within the last 120 seconds (prevents overnight idle 76,482s inflation!)
+ if (!document.hidden && (Date.now() - session.lastActivityTs) <= 120000) {
+   session.activeElapsedSec++;
+ }
+ if (session.timerSec > 0) session.timerSec--;
  updateTimerDisplay();
- if (session.timerSec <= 0) {
- clearInterval(session.timerHandle);
- showToast("10 分鐘探索時間到！請點選右上角「完成探索 → 後測」");
+ if (session.activeElapsedSec === 300) {
+   showToast("✅ 已滿 5 分鐘基本體驗時間！達成 10 次 AI 互動與 3 個景點後即可進入後測。");
  }
  }, 1000);
 
@@ -1041,17 +1080,50 @@
  );
  }
 
+ function refreshGateBadges() {
+ var elap = session.activeElapsedSec || 0;
+ var m = ("0" + Math.floor(elap / 60)).slice(-2);
+ var s = ("0" + (elap % 60)).slice(-2);
+ var timeOk = elap >= 300;
+ var aiCnt = session.aiInteractionsCount || 0;
+ var aiOk = aiCnt >= 10;
+ var spCnt = session.selectedSpots.length;
+ var spOk = spCnt >= 3;
+
+ var tPill = document.getElementById("hud-timer");
+ if (tPill) {
+   tPill.textContent = timeOk ? ("已體驗 " + m + ":" + s + " ✓") : ("已體驗 " + m + ":" + s + " / 05:00");
+   if (timeOk) { tPill.style.background = "rgba(16,185,129,0.28)"; tPill.style.color = "#a7f3d0"; }
+ }
+ var aPill = document.getElementById("hud-ai-count-pill");
+ if (aPill) {
+   aPill.textContent = "AI互動 (" + aiCnt + "/10)" + (aiOk ? " ✓" : "");
+   if (aiOk) { aPill.style.background = "rgba(16,185,129,0.28)"; aPill.style.color = "#a7f3d0"; }
+ }
+ var fBtn = document.getElementById("btn-finish-vr");
+ if (fBtn) {
+   fBtn.style.opacity = (timeOk && aiOk && spOk) ? "1" : "0.78";
+ }
+ var gt = document.getElementById("gate-time-txt");
+ if (gt) gt.textContent = m + ":" + s + " / 05:00" + (timeOk ? " ✓" : "");
+ var ga = document.getElementById("gate-ai-txt");
+ if (ga) ga.textContent = aiCnt + " / 10 次" + (aiOk ? " ✓" : "");
+ var gs = document.getElementById("gate-spot-txt");
+ if (gs) gs.textContent = spCnt + " / 3 個" + (spOk ? " ✓" : "");
+ }
+
  function updateTimerDisplay() {
- var sec = Math.max(0, session.timerSec);
- var m = ("0" + Math.floor(sec / 60)).slice(-2);
- var s = ("0" + (sec % 60)).slice(-2);
- document.getElementById("hud-timer").textContent = m + ":" + s;
+ refreshGateBadges();
  }
 
  function recordDwell() {
  if (!session.nodeEnterTs) return;
- var elapsed = Math.round((Date.now() - session.nodeEnterTs) / 1000);
- session.dwellByNode[session.currentNodeId] = (session.dwellByNode[session.currentNodeId] || 0) + elapsed;
+ // Clamp single uninterrupted node segment to max 180s to avoid idle tab inflation
+ var rawElapsed = Math.round((Date.now() - session.nodeEnterTs) / 1000);
+ var safeElapsed = Math.max(0, Math.min(rawElapsed, 180));
+ session.dwellByNode[session.currentNodeId] = (session.dwellByNode[session.currentNodeId] || 0) + safeElapsed;
+ session.nodeEnterTs = Date.now();
+ session.lastActivityTs = Date.now();
  }
 
  function enterNode(nodeId, trigger) {
@@ -1063,6 +1135,7 @@
  }
  session.currentNodeId = nodeId;
  session.nodeEnterTs = Date.now();
+ session.lastActivityTs = Date.now();
  var node = getNode(nodeId);
  var key = appConfig.mapsKey || DEFAULT_MAPS_KEY;
  document.getElementById("sv-iframe").src = "https://www.google.com/maps/embed/v1/streetview?key=" + encodeURIComponent(key) + "&location=" + node.lat + "," + node.lng + "&heading=" + (node.heading || 0) + "&pitch=" + (node.pitch || 0) + "&fov=" + (node.fov || 90);
@@ -1215,7 +1288,10 @@
  if (modality === "voice") session.modalityCounts.voice++;
  else session.modalityCounts.text++;
  var curNodeObj = getNode(session.currentNodeId);
+ session.lastActivityTs = Date.now();
  session.aiQuestionsByNode[session.currentNodeId] = (session.aiQuestionsByNode[session.currentNodeId] || 0) + 1;
+ session.aiInteractionsCount = (session.aiInteractionsCount || 0) + 1;
+ refreshGateBadges();
  if (curNodeObj && session.selectedSpots.indexOf(curNodeObj.name) !== -1) {
  session.selectedSpotQuestionCounts[curNodeObj.name] = (session.selectedSpotQuestionCounts[curNodeObj.name] || 0) + 1;
  }
@@ -1289,7 +1365,9 @@
  session.selectedSpotQuestionCounts[spotName] = priorQ;
  }
  document.getElementById("hud-itinerary-pill").textContent = "我的行程 (" + session.selectedSpots.length + "/3)";
+ session.lastActivityTs = Date.now();
  renderMiniMap();
+ refreshGateBadges();
  showToast("已加入行程：" + spotName + " (" + session.selectedSpots.length + "/3)");
  fireBackendAsync({
  action: "log_hitl",
@@ -1324,16 +1402,29 @@
  }
 
  function finishVRToPostTest() {
+ var blockers = [];
+ if (session.activeElapsedSec < 300) {
+   var remainSec = 300 - session.activeElapsedSec;
+   var rmMin = Math.floor(remainSec / 60);
+   var rmSec = remainSec % 60;
+   blockers.push("• 體驗時間需超過 5 分鐘（目前累積 " + Math.floor(session.activeElapsedSec / 60) + " 分 " + (session.activeElapsedSec % 60) + " 秒，尚需約 " + rmMin + " 分 " + rmSec + " 秒）");
+ }
+ if ((session.aiInteractionsCount || 0) < 10) {
+   blockers.push("• 需實際完成 10 次以上「AI導覽員」互動（目前已完成 " + (session.aiInteractionsCount || 0) + " / 10 次）");
+ }
  if (session.selectedSpots.length < 3) {
- if (!confirm("您目前僅挑選了 " + session.selectedSpots.length + "/3 個景點，確定要進入後測問卷嗎？")) return;
+   blockers.push("• 需自主選滿 3 個景點加入行程（目前僅選 " + session.selectedSpots.length + " / 3 個）");
+ }
+ if (blockers.length > 0) {
+   alert("尚未達成進入後測問卷的完整體驗條件，請繼續探索並完成以下項目：\n\n" + blockers.join("\n"));
+   return;
  }
  if (session.timerHandle) clearInterval(session.timerHandle);
  recordDwell();
  document.getElementById("view-vr").classList.add("hidden");
  document.getElementById("view-posttest").classList.remove("hidden");
- var totalSec = 0;
- for (var k in session.dwellByNode) totalSec += session.dwellByNode[k];
- document.getElementById("posttest-summary-badge").textContent = "已選 " + session.selectedSpots.length + "/3 景點｜探索 " + totalSec + " 秒";
+ var totalSec = Math.max(session.activeElapsedSec, 300);
+ document.getElementById("posttest-summary-badge").textContent = "AI互動 " + session.aiInteractionsCount + " 次｜已選 3/3 景點｜體驗 " + totalSec + " 秒";
  renderLikertList("post-ueqs-container", surveyBank.ueqs, session.postAnswers.ueqs, true);
  renderLikertList("post-dtpb-container", surveyBank.dtpb, session.postAnswers.dtpb, false);
  renderLikertList("post-tb-container", surveyBank.postTb, session.postAnswers.postTb, false);
@@ -1347,6 +1438,17 @@
  }
 
  function submitPostTest() {
+ if (session.isSubmittingPost) return;
+ var ivOptIn = !!(document.getElementById("chk-interview-optin") && document.getElementById("chk-interview-optin").checked);
+ var ivSurname = document.getElementById("iv-surname") ? document.getElementById("iv-surname").value.trim() : "";
+ var ivTitle = document.getElementById("iv-title") ? document.getElementById("iv-title").value.trim() : "";
+ var ivEmail = document.getElementById("iv-email") ? document.getElementById("iv-email").value.trim() : "";
+ if (ivOptIn) {
+   if (!ivSurname) { alert("您已勾選願意接受一對一訪談，請填寫您的「姓氏」。"); return; }
+   if (!ivTitle) { alert("您已勾選願意接受一對一訪談，請選擇您的「稱謂（先生／小姐）」。"); return; }
+   if (!ivEmail || ivEmail.indexOf("@") === -1) { alert("您已勾選願意接受一對一訪談，請填寫有效的「聯絡 Email」。"); return; }
+ }
+ var ivContactObj = { optIn: ivOptIn, surname: ivSurname, title: ivTitle, email: ivEmail };
  var lists = [surveyBank.ueqs, surveyBank.dtpb, surveyBank.postTb, surveyBank.modality];
  var dicts = [session.postAnswers.ueqs, session.postAnswers.dtpb, session.postAnswers.postTb, session.postAnswers.modality];
  for (var i = 0; i < lists.length; i++) {
@@ -1359,8 +1461,10 @@
  }
  if (!session.postAnswers.trustPref) { alert("請點選最能提升信任的原始資料來源類別。"); return; }
 
- var totalSec = 0;
- for (var k in session.dwellByNode) totalSec += session.dwellByNode[k];
+ session.isSubmittingPost = true;
+ var subBtn = document.getElementById("btn-submit-posttest");
+ if (subBtn) { subBtn.disabled = true; subBtn.textContent = "資料寫入中，請稍候..."; }
+ var totalSec = Math.max(session.activeElapsedSec || 0, 300);
  var openFb = document.getElementById("post-open-feedback").value.trim();
 
  var rec = {
@@ -1374,7 +1478,8 @@
  hitlEvents: session.hitlEvents,
  errorReports: session.errorReports,
  errorReportsCount: session.errorReports.length,
- preAnswers: session.preAnswers, postAnswers: session.postAnswers, openFeedback: openFb
+ preAnswers: session.preAnswers, postAnswers: session.postAnswers, interviewContact: ivContactObj,
+ openFeedback: openFb
  };
  participantRecords.push(rec);
  saveLS("tvr_v54_rec", participantRecords);
@@ -1384,7 +1489,7 @@
  studyPhase: "formal", participantId: session.pid, scenarioGroup: session.scenarioGroup,
  missionCompleted: rec.missionCompleted, selectedSpots: session.selectedSpots, totalDwellSec: totalSec,
  ueqs: session.postAnswers.ueqs, dtpbHitl: session.postAnswers.dtpb, postTb: session.postAnswers.postTb,
- trustSourcePreference: session.postAnswers.trustPref, modalityEval: session.postAnswers.modality, openFeedback: openFb
+ trustSourcePreference: session.postAnswers.trustPref, modalityEval: session.postAnswers.modality, interviewContact: ivContactObj, openFeedback: openFb
  });
 
  document.getElementById("view-posttest").classList.add("hidden");
@@ -1858,6 +1963,21 @@
  };
  rec.start();
  });
+ var chkIv = document.getElementById("chk-interview-optin");
+ if (chkIv) {
+   chkIv.addEventListener("change", function() {
+     var box = document.getElementById("interview-contact-fields");
+     if (box) box.classList.toggle("hidden", !chkIv.checked);
+   });
+ }
+ ["pointerdown", "keydown", "wheel"].forEach(function(evtName) {
+   document.addEventListener(evtName, function() {
+     if (!document.getElementById("view-vr").classList.contains("hidden")) {
+       session.lastActivityTs = Date.now();
+     }
+   }, { passive: true });
+ });
+
  document.getElementById("btn-submit-posttest").addEventListener("click", submitPostTest);
  document.getElementById("btn-close-window").addEventListener("click", function() {
  window.close();
