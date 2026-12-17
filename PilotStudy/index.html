@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.8.0 (Phase 1 Pilot Study)｜大稻埕 360° 實景AI 導覽專家前測</title>
+<title>Taipei VR Trial v6.8.1 (Phase 1 Pilot Study)｜大稻埕 360° 實景AI 導覽專家前測</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -1567,6 +1567,7 @@
  var rec = {
    pid: session.pid,
    timestamp: new Date().toISOString(),
+   timestampTw: formatUtcToTaiwanStr(new Date().toISOString()),
    scenarioGroup: session.scenarioGroup,
    birthYear: session.birthYear,
    ageCohort: session.ageCohort,
@@ -1866,15 +1867,17 @@
  tbl.innerHTML = "<tr><td>尚無本機受測紀錄（GAS 連線後會即時寫入 Google Sheets）。</td></tr>";
  return;
  }
- var h = "<tr><th>編號</th><th>專家背景 / 出生年</th><th>指派任務</th><th>SUS 總分</th><th>訪談意願</th><th>精選景點</th><th>停留秒數</th></tr>";
- for (var i = 0; i < participantRecords.length; i++) {
- var r = participantRecords[i];
+ var sortedRecs = sortRecordsNewestFirst(participantRecords);
+ var h = "<tr><th>台灣時間</th><th>編號</th><th>專家背景 / 出生年</th><th>指派任務</th><th>SUS 總分</th><th>訪談意願</th><th>精選景點</th><th>停留秒數</th></tr>";
+ for (var i = 0; i < sortedRecs.length; i++) {
+ var r = sortedRecs[i];
+ var twStr = r.timestampTw || formatUtcToTaiwanStr(r.timestamp);
  var pt = r.pilotTasksCompleted || {};
  var taskStr = (pt.task1 ? "✓T1 " : "✗T1 ") + (pt.task2 ? "✓T2 " : "✗T2 ") + (pt.task3 ? "✓T3 " : "✗T3 ") + (pt.task4 ? "✓T4" : "✗T4");
  var sScore = (r.susScore !== undefined && r.susScore !== null) ? (r.susScore + " 分") : "未完成後測";
  var iv = r.interviewContact || {};
  var ivBadge = iv.optIn ? ("🎙️ " + esc(iv.surname + iv.title) + " (" + esc(iv.email) + ")") : "無";
- h += "<tr><td><strong>" + esc(r.pid) + "</strong></td><td>" + esc((r.expertDomain || "") + " (" + (r.experienceYears || "") + ") / " + (r.birthYear || r.ageCohort || "")) + "</td><td>" + esc(taskStr) + "</td><td><strong>" + esc(sScore) + "</strong></td><td>" + ivBadge + "</td><td>" + esc((r.selectedSpots || []).join("、")) + "</td><td>" + r.totalDwellSec + "s</td></tr>";
+ h += "<tr><td style='white-space:nowrap;'>" + esc(twStr) + "</td><td><strong>" + esc(r.pid) + "</strong></td><td>" + esc((r.expertDomain || "") + " (" + (r.experienceYears || "") + ") / " + (r.birthYear || r.ageCohort || "")) + "</td><td>" + esc(taskStr) + "</td><td><strong>" + esc(sScore) + "</strong></td><td>" + ivBadge + "</td><td>" + esc((r.selectedSpots || []).join("、")) + "</td><td>" + r.totalDwellSec + "s</td></tr>";
  }
  tbl.innerHTML = h;
  }
@@ -2011,7 +2014,8 @@
      renderAdminLogs();
      var c = d.counts || {};
      if (stEl) {
-       stEl.innerHTML = "✅ 已同步雲端最新紀錄：共 <strong>" + participantRecords.length + "</strong> 筆受測者（前測列：" + (c.preRows || 0) + "｜後測列：" + (c.postRows || 0) + "｜HITL 日誌：" + (c.hitlRows || 0) + "｜錯誤回報：" + (c.errRows || 0) + "），現在可直接點「📥 匯出受測者與 HITL 完整 CSV」！";
+       var validCnt = countValidRecords(participantRecords);
+       stEl.innerHTML = "✅ 已同步雲端最新紀錄：共 <strong>" + participantRecords.length + "</strong> 筆受測者，<strong>有效受測紀錄 " + validCnt + " 筆</strong>（前測列：" + (c.preRows || 0) + "｜後測列：" + (c.postRows || 0) + "｜HITL 日誌：" + (c.hitlRows || 0) + "｜錯誤回報：" + (c.errRows || 0) + "），現在可直接點「📥 匯出受測者與 HITL 完整 CSV」！";
      }
    } else if (!silent && stEl) {
      stEl.textContent = "⚠️ 雲端同步提示：" + (d && d.message ? d.message : "無法取得雲端資料");
@@ -2019,6 +2023,61 @@
  }).catch(function(err) {
    if (!silent && stEl) stEl.textContent = "❌ 雲端同步失敗：" + err.message;
  });
+ }
+
+
+ function formatUtcToTaiwanStr(isoOrStr) {
+ if (!isoOrStr) return "";
+ var d = new Date(String(isoOrStr));
+ if (isNaN(d.getTime())) return String(isoOrStr);
+ var tw = new Date(d.getTime() + 8 * 3600 * 1000);
+ var pad = function(n) { return (n < 10 ? "0" : "") + n; };
+ return tw.getUTCFullYear() + "-" + pad(tw.getUTCMonth() + 1) + "-" + pad(tw.getUTCDate()) +
+   " " + pad(tw.getUTCHours()) + ":" + pad(tw.getUTCMinutes()) + ":" + pad(tw.getUTCSeconds());
+ }
+
+ function sortRecordsNewestFirst(arr) {
+ return (arr || []).slice().sort(function(a, b) {
+   var ta = new Date(a && a.timestamp ? a.timestamp : 0).getTime() || 0;
+   var tb = new Date(b && b.timestamp ? b.timestamp : 0).getTime() || 0;
+   return tb - ta;
+ });
+ }
+
+ function isValidPilotCompleteRecord(r) {
+ if (!r) return false;
+ if (!r.pid || !r.timestamp) return false;
+ var by = String(r.birthYear || "").trim();
+ if (!by && r.ageCohort) {
+   var mYr = String(r.ageCohort).match(/(\d{4})年/);
+   if (mYr) by = mYr[1];
+ }
+ if (!by || !String(r.expertDomain || "").trim() || !String(r.experienceYears || "").trim()) return false;
+ var pre = r.preAnswers || {};
+ if (pre.Q4_AI_UND === undefined || pre.Q4_AI_UND === null || pre.Q4_AI_UND === "") return false;
+ if (pre.Q5_BASE_TRUST === undefined || pre.Q5_BASE_TRUST === null || pre.Q5_BASE_TRUST === "") return false;
+ var post = r.postAnswers || {};
+ var sus = post.sus || {};
+ for (var s = 1; s <= 10; s++) {
+   var k = "SUS" + (s < 10 ? "0" + s : s);
+   if (sus[k] === undefined || sus[k] === null || sus[k] === "") return false;
+ }
+ var chk = post.chk || {};
+ for (var c = 1; c <= 4; c++) {
+   var ck = "CHK0" + c;
+   if (chk[ck] === undefined || chk[ck] === null || chk[ck] === "") return false;
+ }
+ if (!Array.isArray(r.selectedSpots) || r.selectedSpots.length < 3) return false;
+ if (!r.totalDwellSec || Number(r.totalDwellSec) <= 0) return false;
+ return true;
+ }
+
+ function countValidRecords(arr) {
+ var cnt = 0;
+ for (var i = 0; i < (arr || []).length; i++) {
+   if (isValidPilotCompleteRecord(arr[i])) cnt++;
+ }
+ return cnt;
  }
 
  function bindAllEvents() {
@@ -2611,6 +2670,7 @@
  "PID",
  "Record_Type",
  "Timestamp",
+ "Timestamp_TW",
  "Study_Phase",
  "Q1_BirthYear",
  "Age_Cohort_2026",
@@ -2669,6 +2729,7 @@
  r.pid || "",
  "PHASE1_PILOT_COMPLETE",
  r.timestamp || "",
+ (r.timestampTw || formatUtcToTaiwanStr(r.timestamp)),
  r.scenarioGroup || "Phase1_Pilot_SUS",
  r.birthYear || "",
  r.ageCohort || "",
