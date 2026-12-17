@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.8.0 (Formal Study)｜大稻埕 360° 實景AI 導覽行前體驗</title>
+<title>Taipei VR Trial v6.8.1 (Formal Study)｜大稻埕 360° 實景AI 導覽行前體驗</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -1468,7 +1468,8 @@
  var openFb = document.getElementById("post-open-feedback").value.trim();
 
  var rec = {
- pid: session.pid, timestamp: new Date().toISOString(), scenarioGroup: session.scenarioGroup,
+ pid: session.pid, timestamp: new Date().toISOString(),
+ timestampTw: formatUtcToTaiwanStr(new Date().toISOString()), scenarioGroup: session.scenarioGroup,
  ageCohort: session.ageCohort, educationLevel: session.educationLevel, aiUsageFreq: session.aiUsageFreq,
  missionCompleted: session.selectedSpots.length >= 3, selectedSpots: session.selectedSpots,
  totalDwellSec: totalSec, modalityCounts: session.modalityCounts,
@@ -1891,7 +1892,8 @@
      renderAdminLogs();
      var c = d.counts || {};
      if (stEl) {
-       stEl.innerHTML = "✅ 已同步雲端最新紀錄：共 <strong>" + participantRecords.length + "</strong> 筆受測者（前測列：" + (c.preRows || 0) + "｜後測列：" + (c.postRows || 0) + "｜HITL 日誌：" + (c.hitlRows || 0) + "｜錯誤回報：" + (c.errRows || 0) + "），現在可直接點「📥 匯出受測者與 HITL 完整 CSV」！";
+       var validFCnt = participantRecords.filter(function(x) { return x && x.pid && x.timestamp && Array.isArray(x.selectedSpots) && x.selectedSpots.length >= 3 && Number(x.totalDwellSec || 0) > 0; }).length;
+       stEl.innerHTML = "✅ 已同步雲端最新紀錄：共 <strong>" + participantRecords.length + "</strong> 筆受測者，<strong>有效受測紀錄 " + validFCnt + " 筆</strong>（前測列：" + (c.preRows || 0) + "｜後測列：" + (c.postRows || 0) + "｜HITL 日誌：" + (c.hitlRows || 0) + "｜錯誤回報：" + (c.errRows || 0) + "），現在可直接點「📥 匯出受測者與 HITL 完整 CSV」！";
      }
    } else if (!silent && stEl) {
      stEl.textContent = "⚠️ 雲端同步提示：" + (d && d.message ? d.message : "無法取得雲端資料");
@@ -1899,6 +1901,61 @@
  }).catch(function(err) {
    if (!silent && stEl) stEl.textContent = "❌ 雲端同步失敗：" + err.message;
  });
+ }
+
+
+ function formatUtcToTaiwanStr(isoOrStr) {
+ if (!isoOrStr) return "";
+ var d = new Date(String(isoOrStr));
+ if (isNaN(d.getTime())) return String(isoOrStr);
+ var tw = new Date(d.getTime() + 8 * 3600 * 1000);
+ var pad = function(n) { return (n < 10 ? "0" : "") + n; };
+ return tw.getUTCFullYear() + "-" + pad(tw.getUTCMonth() + 1) + "-" + pad(tw.getUTCDate()) +
+   " " + pad(tw.getUTCHours()) + ":" + pad(tw.getUTCMinutes()) + ":" + pad(tw.getUTCSeconds());
+ }
+
+ function sortRecordsNewestFirst(arr) {
+ return (arr || []).slice().sort(function(a, b) {
+   var ta = new Date(a && a.timestamp ? a.timestamp : 0).getTime() || 0;
+   var tb = new Date(b && b.timestamp ? b.timestamp : 0).getTime() || 0;
+   return tb - ta;
+ });
+ }
+
+ function isValidPilotCompleteRecord(r) {
+ if (!r) return false;
+ if (!r.pid || !r.timestamp) return false;
+ var by = String(r.birthYear || "").trim();
+ if (!by && r.ageCohort) {
+   var mYr = String(r.ageCohort).match(/(\d{4})年/);
+   if (mYr) by = mYr[1];
+ }
+ if (!by || !String(r.expertDomain || "").trim() || !String(r.experienceYears || "").trim()) return false;
+ var pre = r.preAnswers || {};
+ if (pre.Q4_AI_UND === undefined || pre.Q4_AI_UND === null || pre.Q4_AI_UND === "") return false;
+ if (pre.Q5_BASE_TRUST === undefined || pre.Q5_BASE_TRUST === null || pre.Q5_BASE_TRUST === "") return false;
+ var post = r.postAnswers || {};
+ var sus = post.sus || {};
+ for (var s = 1; s <= 10; s++) {
+   var k = "SUS" + (s < 10 ? "0" + s : s);
+   if (sus[k] === undefined || sus[k] === null || sus[k] === "") return false;
+ }
+ var chk = post.chk || {};
+ for (var c = 1; c <= 4; c++) {
+   var ck = "CHK0" + c;
+   if (chk[ck] === undefined || chk[ck] === null || chk[ck] === "") return false;
+ }
+ if (!Array.isArray(r.selectedSpots) || r.selectedSpots.length < 3) return false;
+ if (!r.totalDwellSec || Number(r.totalDwellSec) <= 0) return false;
+ return true;
+ }
+
+ function countValidRecords(arr) {
+ var cnt = 0;
+ for (var i = 0; i < (arr || []).length; i++) {
+   if (isValidPilotCompleteRecord(arr[i])) cnt++;
+ }
+ return cnt;
  }
 
  function bindAllEvents() {
