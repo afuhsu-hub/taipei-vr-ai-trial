@@ -1433,482 +1433,7 @@
    "<div style='max-width:340px;background:rgba(30,41,59,0.92);border:1px solid rgba(148,163,184,0.35);border-radius:16px;padding:20px;'>" +
    "<div style='font-size:15px;font-weight:700;margin-bottom:8px;color:#38bdf8;'>" + titleText + "</div>" +
    "<div style='font-size:12.5px;line-height:1.6;color:#cbd5e1;'>" + detailText + "</div>" +
-   "</div>
-<!-- v2.0 Gate Warning Banner -->
-<div id="v2-gate-banner" class="v2-gate-banner" role="alert"></div>
-
-<!-- v2.0 Collapsible Auto-Verified Task Card (Zero Manual Checkboxes!) -->
-<div id="v2-task-card" class="v2-task-card collapsed hidden">
-  <div class="v2-task-bar" id="v2-task-bar-toggle">
-    <span>任務進度 <strong id="v2-task-cnt">0/4</strong>｜<span id="v2-task-hint-txt">▾ 展開說明</span></span>
-    <span style="font-size:11px; opacity:0.9;">系統自動判定</span>
-  </div>
-  <div class="v2-task-body">
-    <div id="v2-t1" class="v2-task-item"><span class="v2-badge-check" id="v2-t1-b">1</span><div><strong>空間定位與官方查證</strong><div style="color:#cbd5e1;">前往【大稻埕慈聖宮】或【郭怡美書店】，發送 AI 提問並確認含「官方資料」標籤。</div></div></div>
-    <div id="v2-t2" class="v2-task-item"><span class="v2-badge-check" id="v2-t2-b">2</span><div><strong>雙源交叉比對</strong><div style="color:#cbd5e1;">詢問特色體驗或餐飲推薦，觀察回覆是否同時含「官方資料」與「社群評論」來源。</div></div></div>
-    <div id="v2-t3" class="v2-task-item"><span class="v2-badge-check" id="v2-t3-b">3</span><div><strong>知識邊界／錯誤回報</strong><div style="color:#cbd5e1;">詢問資料庫外問題觸發「誠實降級」提示，或點選「錯誤回報」體驗一鍵回饋。</div></div></div>
-    <div id="v2-t4" class="v2-task-item"><span class="v2-badge-check" id="v2-t4-b">4</span><div><strong>自由探索選出 3 個景點</strong><div style="color:#cbd5e1;">自由探索階段至少再對 1 個景點詢問 AI，並選滿 3 個不重複景點按下確認提交。</div></div></div>
-    <button type="button" id="v2-btn-confirm-3spots" style="width:100%;margin-top:6px;padding:7px 10px;border:none;border-radius:8px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">確認提交 3 個景點 (<span id="v2-confirm-cnt">0</span>/3)</button>
-  </div>
-</div>
-
-<!-- v2.0 3-Step Onboarding Spotlight Overlay -->
-<div id="v2-onboarding-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="導覽操作說明">
-  <div class="v2-onboard-card">
-    <h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">歡迎來到大稻埕 360° 實景導覽</h3>
-    <p style="margin:0 0 14px;font-size:13px;color:#475569;">只需 3 步驟即可順利完成探索（建議體驗時間 10–15 分鐘）：</p>
-    <div class="v2-onboard-step"><span class="v2-onboard-num">1</span><div><strong>拖曳探索 360° 街景與地圖</strong><div style="font-size:12px;color:#64748b;">可滑動旋轉街景，或點擊右下角標示街道與地標編號的小地圖切換景點。</div></div></div>
-    <div class="v2-onboard-step"><span class="v2-onboard-num">2</span><div><strong>詢問 AI 導覽員並留意來源標註</strong><div style="font-size:12px;color:#64748b;">每條重點旁都會標示「官方資料｜年份」或「社群評論」，點擊徽章可原地查核摘要。</div></div></div>
-    <div class="v2-onboard-step"><span class="v2-onboard-num">3</span><div><strong>完成任務並選出 3 個最想去的景點</strong><div style="font-size:12px;color:#64748b;">系統會自動勾選進度（無需手動打勾），集滿即可解鎖進入後測問卷！</div></div></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-      <button type="button" id="v2-btn-skip-onboard" style="padding:8px 16px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;cursor:pointer;">一鍵跳過</button>
-      <button type="button" id="v2-btn-start-onboard" style="padding:8px 20px;border-radius:999px;border:none;background:#0f172a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">開始探索</button>
-    </div>
-  </div>
-</div>
-
-<!-- v2.0 Inline Citation Side Drawer -->
-<div id="v2-citation-drawer" class="hidden" role="region" aria-label="來源查核摘要">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <strong id="v2-cit-title" style="font-size:13.5px;color:#0f172a;">來源查核摘要</strong>
-    <button type="button" id="v2-cit-close" style="border:none;background:#f1f5f9;border-radius:999px;width:26px;height:26px;cursor:pointer;font-weight:700;">✕</button>
-  </div>
-  <div id="v2-cit-meta" style="font-size:11.5px;color:#475569;margin-bottom:8px;"></div>
-  <div id="v2-cit-excerpt" style="font-size:12.5px;line-height:1.6;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px;"></div>
-  <a id="v2-cit-link" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#0369a1;text-decoration:underline;font-weight:600;">開啟原始網頁 ↗</a>
-</div>
-
-<!-- v2.0 Structured One-Click Error Report Modal -->
-<div id="v2-error-modal" class="hidden" role="dialog" aria-modal="true" aria-label="回報資訊錯誤">
-  <div class="v2-onboard-card" style="max-width:410px;">
-    <h3 style="margin:0 0 6px;font-size:16px;color:#92400e;">⚠️ 標示疑慮／回報錯誤</h3>
-    <p style="margin:0 0 10px;font-size:12.5px;color:#475569;">目前節點：<strong id="v2-err-node-name">—</strong>（一鍵點選問題標籤即可送出）</p>
-    <div id="v2-err-tags" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-      <button type="button" class="v2-err-tag" data-tag="資訊過時">資訊過時</button>
-      <button type="button" class="v2-err-tag" data-tag="地點不符">地點不符</button>
-      <button type="button" class="v2-err-tag" data-tag="史實或內容有誤">史實或內容有誤</button>
-      <button type="button" class="v2-err-tag" data-tag="來源連結失效">來源連結失效</button>
-    </div>
-    <textarea id="v2-err-note" rows="3" placeholder="其他補充說明（選填）…" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:12.5px;box-sizing:border-box;margin-bottom:12px;"></textarea>
-    <div id="v2-err-confirm" style="display:none;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:10px;"></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button type="button" id="v2-err-cancel" style="padding:7px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:12.5px;">關閉</button>
-      <button type="button" id="v2-err-submit" style="padding:7px 16px;border-radius:999px;border:none;background:#d97706;color:#fff;font-weight:700;cursor:pointer;font-size:12.5px;">送出回報</button>
-    </div>
-  </div>
-</div>
-
-<script>
-
-// ==================== Taipei VR Trial v2.0 Runtime Layer ====================
-(function initTaipeiVRTrialV2() {
-  window.TVR_EXPERIMENT_MODE = "PHASE1_RETEST";
-  window.TVR_SYSTEM_VERSION = "v2.0_Retest";
-
-  var V2_CATEGORY_ICON = {
-    N01: "🏛️", N02: "🏛️", N03: "🏮", N04: "🧵", N05: "⛩️",
-    N06: "ℹ️", N07: "🏠", N08: "📚", N09: "🌿", N10: "🧱",
-    N11: "⛩️", N12: "☕", N13: "⛪", N14: "🏠", N15: "⛴️",
-    N16: "🍵", N17: "🍵", N18: "🏛️", N19: "🏠", N20: "🏠"
-  };
-
-  var v2State = {
-    tasks: { t1: false, t2: false, t3: false, t4: false },
-    confirmedSpots: false,
-    freeExploreAiCount: 0,
-    inlineCitationClicks: 0,
-    honestFallbackTriggered: 0,
-    structuredErrorTags: [],
-    lastInteractionTs: Date.now(),
-    activeInteractionSec: 0,
-    idleTruncated: false,
-    onboardingSeen: false,
-    lastNodeId: null
-  };
-  window.v2State = v2State;
-
-  // --- Module A: Active Interaction Timer & 1800s (30-min) Idle Truncation ---
-  var _v2Tick = setInterval(function() {
-    var vr = document.getElementById("view-vr");
-    if (!vr || vr.classList.contains("hidden")) return;
-    var now = Date.now();
-    var idleSec = Math.round((now - v2State.lastInteractionTs) / 1000);
-    if (idleSec >= 1800) {
-      v2State.idleTruncated = true;
-      return; // Stop accumulating beyond 30-min idle cap
-    }
-    if (idleSec <= 120) {
-      v2State.activeInteractionSec += 1;
-    }
-    // Gentle elapsed timer display (no harsh red countdown)
-    var tm = document.getElementById("hud-timer");
-    if (tm) {
-      var mm = String(Math.floor(v2State.activeInteractionSec / 60)).padStart(2, "0");
-      var ss = String(v2State.activeInteractionSec % 60).padStart(2, "0");
-      tm.textContent = "探索時間 " + mm + ":" + ss + "（建議 10–15 分鐘）";
-      tm.style.background = "rgba(15,23,42,0.72)";
-      tm.style.color = "#e2e8f0";
-    }
-  }, 1000);
-
-  function touchActivity() {
-    v2State.lastInteractionTs = Date.now();
-  }
-  ["pointerdown", "keydown", "scroll", "wheel"].forEach(function(evt) {
-    window.addEventListener(evt, touchActivity, { passive: true });
-  });
-
-  // --- Module A: Automated Task Gate UI Sync ---
-  function v2UpdateTaskUI(justCompletedKey, toastText) {
-    var doneCount = ["t1","t2","t3","t4"].filter(function(k) { return v2State.tasks[k]; }).length;
-    var cntEl = document.getElementById("v2-task-cnt");
-    if (cntEl) cntEl.textContent = doneCount + "/4";
-    ["t1","t2","t3","t4"].forEach(function(k, idx) {
-      var row = document.getElementById("v2-" + k);
-      var badge = document.getElementById("v2-" + k + "-b");
-      if (row) row.classList.toggle("done", !!v2State.tasks[k]);
-      if (badge) badge.textContent = v2State.tasks[k] ? "✓" : String(idx + 1);
-    });
-    var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
-    var cc = document.getElementById("v2-confirm-cnt");
-    if (cc) cc.textContent = String(spots.length);
-
-    var finishBtn = document.getElementById("btn-finish-vr");
-    if (finishBtn) {
-      var unlocked = v2State.tasks.t1 && v2State.tasks.t2 && v2State.tasks.t3 && v2State.tasks.t4 && spots.length >= 3;
-      finishBtn.disabled = !unlocked;
-      finishBtn.style.opacity = unlocked ? "1" : "0.52";
-      finishBtn.style.cursor = unlocked ? "pointer" : "not-allowed";
-      finishBtn.title = unlocked ? "已完成所有任務，點此進入後測問卷" : getMissingGateReason();
-    }
-    if (justCompletedKey && toastText) {
-      showV2GateBanner("✓ " + toastText, "#059669");
-    }
-  }
-  window.v2UpdateTaskUI = v2UpdateTaskUI;
-
-  function getMissingGateReason() {
-    var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
-    if (!v2State.tasks.t1) return "尚缺任務 1：前往【大稻埕慈聖宮】或【郭怡美書店】詢問 AI 並檢視「官方資料」標籤";
-    if (!v2State.tasks.t2) return "尚缺任務 2：向 AI 詢問特色體驗或餐飲，觸發「官方資料＋社群評論」雙源對照";
-    if (!v2State.tasks.t3) return "尚缺任務 3：詢問資料庫外問題觸發「誠實降級」，或點擊「錯誤回報」";
-    if (spots.length < 3) return "請再挑選 " + (3 - spots.length) + " 個想造訪的景點即可進入後測";
-    if (!v2State.tasks.t4) return "請點擊任務卡中的「確認提交 3 個景點」以解鎖後測問卷";
-    return "";
-  }
-
-  var _v2BannerTimer = null;
-  function showV2GateBanner(msg, bgColor) {
-    var b = document.getElementById("v2-gate-banner");
-    if (!b) return;
-    b.textContent = msg;
-    b.style.background = bgColor || "rgba(180,83,9,0.96)";
-    b.classList.add("show");
-    if (_v2BannerTimer) clearTimeout(_v2BannerTimer);
-    _v2BannerTimer = setTimeout(function() { b.classList.remove("show"); }, 3600);
-  }
-  window.showV2GateBanner = showV2GateBanner;
-
-  // --- Module B: Collapsible Task Card, Onboarding Overlay & Enhanced Minimap ---
-  function mountV2UiWiring() {
-    // Hide legacy manual-checkbox task card so users cannot manually tick T1-T4
-    var oldCard = document.getElementById("pilot-task-card");
-    if (oldCard) oldCard.style.display = "none";
-
-    var v2Card = document.getElementById("v2-task-card");
-    var bar = document.getElementById("v2-task-bar-toggle");
-    if (bar && v2Card) {
-      bar.addEventListener("click", function() {
-        v2Card.classList.toggle("collapsed");
-        var h = document.getElementById("v2-task-hint-txt");
-        if (h) h.textContent = v2Card.classList.contains("collapsed") ? "▾ 展開說明" : "▴ 收合";
-      });
-    }
-
-    var confirmBtn = document.getElementById("v2-btn-confirm-3spots");
-    if (confirmBtn) {
-      confirmBtn.addEventListener("click", function() {
-        var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
-        if (spots.length < 3) {
-          showV2GateBanner("目前僅選取 " + spots.length + "/3 個景點，請再挑選 " + (3 - spots.length) + " 個不重複景點");
-          return;
-        }
-        if (v2State.freeExploreAiCount < 1) {
-          showV2GateBanner("自由探索階段請至少再對 1 個景點詢問 AI 導覽員後再確認提交");
-          return;
-        }
-        v2State.confirmedSpots = true;
-        if (!v2State.tasks.t4) {
-          v2State.tasks.t4 = true;
-          v2UpdateTaskUI("t4", "任務四完成！已解鎖「進入後測問卷」");
-        } else {
-          v2UpdateTaskUI();
-        }
-      });
-    }
-
-    // Gate guard on finishVR button
-    var fBtn = document.getElementById("btn-finish-vr");
-    if (fBtn) {
-      fBtn.addEventListener("click", function(e) {
-        var reason = getMissingGateReason();
-        if (reason) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          showV2GateBanner(reason);
-        }
-      }, true);
-    }
-
-    // Onboarding buttons
-    var skipOb = document.getElementById("v2-btn-skip-onboard");
-    var startOb = document.getElementById("v2-btn-start-onboard");
-    var hideOb = function() {
-      v2State.onboardingSeen = true;
-      var ov = document.getElementById("v2-onboarding-overlay");
-      if (ov) ov.classList.add("hidden");
-    };
-    if (skipOb) skipOb.addEventListener("click", hideOb);
-    if (startOb) startOb.addEventListener("click", hideOb);
-
-    // Citation drawer close
-    var citClose = document.getElementById("v2-cit-close");
-    if (citClose) citClose.addEventListener("click", function() {
-      var dr = document.getElementById("v2-citation-drawer");
-      if (dr) dr.classList.add("hidden");
-    });
-
-    // Structured one-click error report modal
-    var errModal = document.getElementById("v2-error-modal");
-    var errSelected = new Set();
-    document.querySelectorAll(".v2-err-tag").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        var t = btn.getAttribute("data-tag");
-        if (errSelected.has(t)) { errSelected.delete(t); btn.classList.remove("selected"); }
-        else { errSelected.add(t); btn.classList.add("selected"); }
-      });
-    });
-    var errCancel = document.getElementById("v2-err-cancel");
-    if (errCancel) errCancel.addEventListener("click", function() { errModal.classList.add("hidden"); });
-    var errSubmit = document.getElementById("v2-err-submit");
-    if (errSubmit) errSubmit.addEventListener("click", function() {
-      var tags = Array.from(errSelected);
-      if (tags.length === 0) { showV2GateBanner("請至少點選一個問題標籤"); return; }
-      var note = (document.getElementById("v2-err-note").value || "").trim();
-      var reportId = "ERR-" + Date.now().toString(36).toUpperCase();
-      v2State.structuredErrorTags.push(tags.join("+") + (note ? ":" + note : ""));
-      if (!v2State.tasks.t3) {
-        v2State.tasks.t3 = true;
-        v2UpdateTaskUI("t3", "任務三完成！感謝您的錯誤回報");
-      }
-      var cf = document.getElementById("v2-err-confirm");
-      if (cf) {
-        cf.style.display = "block";
-        cf.textContent = "已記錄您的回饋（編號：" + reportId + "），系統將納入校正。";
-      }
-      if (typeof fireBackendAsync === "function") {
-        var nd = (typeof getNode === "function" && typeof session !== "undefined") ? getNode(session.currentNodeId) : { id: "", name: "" };
-        fireBackendAsync({
-          action: "report_error",
-          studyPhase: window.TVR_EXPERIMENT_MODE === "PHASE1_RETEST" ? "pilot" : "formal",
-          systemVersion: window.TVR_SYSTEM_VERSION,
-          participantId: (typeof session !== "undefined" && session.pid) ? session.pid : "ANON",
-          nodeId: nd.id || "",
-          nodeName: nd.name || "",
-          channel: "structured_tag_v2",
-          detail: "[" + tags.join(",") + "] " + note + " (ReportID:" + reportId + ")"
-        });
-      }
-    });
-
-    // Intercept error report buttons globally to launch v2 structured modal
-    document.addEventListener("click", function(e) {
-      var btn = e.target.closest("#btn-report-error, .btn-report-err, [data-action='report-error']");
-      if (btn) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        var nd = (typeof getNode === "function" && typeof session !== "undefined") ? getNode(session.currentNodeId) : null;
-        var nm = document.getElementById("v2-err-node-name");
-        if (nm) nm.textContent = nd ? (nd.id + " " + nd.name) : "目前節點";
-        var cf = document.getElementById("v2-err-confirm");
-        if (cf) cf.style.display = "none";
-        document.getElementById("v2-err-note").value = "";
-        errSelected.clear();
-        document.querySelectorAll(".v2-err-tag").forEach(function(b) { b.classList.remove("selected"); });
-        errModal.classList.remove("hidden");
-        if (!v2State.tasks.t3) {
-          v2State.tasks.t3 = true;
-          v2UpdateTaskUI("t3", "任務三完成！已開啟結構化回報視窗");
-        }
-      }
-    }, true);
-
-    // Inline Citation Drawer Click Handler
-    document.addEventListener("click", function(e) {
-      var badge = e.target.closest(".v2-src-official, .v2-src-community");
-      if (!badge) return;
-      v2State.inlineCitationClicks += 1;
-      var isOff = badge.classList.contains("v2-src-official");
-      document.getElementById("v2-cit-title").textContent = isOff ? "官方資料查核摘要" : "社群評論查核摘要";
-      document.getElementById("v2-cit-meta").textContent = badge.getAttribute("data-meta") || (isOff ? "來源類型：官方資料｜更新年份：2026" : "來源類型：社群評論｜實訪彙整");
-      document.getElementById("v2-cit-excerpt").textContent = badge.getAttribute("data-excerpt") || "此段說明已依據系統收錄之大稻埕雙源資料庫關鍵引用句生成，無須跳離 360° 街景即可核對。";
-      var lnk = document.getElementById("v2-cit-link");
-      var url = badge.getAttribute("data-url") || "#";
-      lnk.href = url;
-      lnk.style.display = (url && url !== "#") ? "inline-block" : "none";
-      document.getElementById("v2-citation-drawer").classList.remove("hidden");
-    });
-
-    // Replace legacy contact emails everywhere with t110859008@ntut.edu.tw
-    var cEmailEl = document.getElementById("consent-contact-email");
-    if (cEmailEl) cEmailEl.textContent = "t110859008@ntut.edu.tw";
-  }
-
-  // --- Module B: Observe #view-vr activation & show onboarding + v2 task card ---
-  var _vrObserver = new MutationObserver(function() {
-    var vr = document.getElementById("view-vr");
-    if (!vr) return;
-    var visible = !vr.classList.contains("hidden");
-    var tCard = document.getElementById("v2-task-card");
-    if (tCard) tCard.classList.toggle("hidden", !visible);
-    if (visible && !v2State.onboardingSeen) {
-      var ov = document.getElementById("v2-onboarding-overlay");
-      if (ov) ov.classList.remove("hidden");
-    }
-    if (visible) {
-      enhanceMinimapV2();
-      syncChatLocationV2();
-      v2UpdateTaskUI();
-    }
-  });
-
-  // --- Module B: Cross-window Chat Location Sync ---
-  function syncChatLocationV2() {
-    if (typeof session === "undefined" || typeof getNode !== "function") return;
-    var nd = getNode(session.currentNodeId);
-    if (!nd || v2State.lastNodeId === nd.id) return;
-    v2State.lastNodeId = nd.id;
-    var hdr = document.querySelector(".chat-hdr, #chat-header, .ai-chat-header");
-    if (hdr) {
-      var pill = document.getElementById("v2-chat-loc-pill");
-      if (!pill) {
-        pill = document.createElement("span");
-        pill.id = "v2-chat-loc-pill";
-        pill.className = "v2-loc-pill";
-        hdr.appendChild(pill);
-      }
-      pill.textContent = "📍 目前位置：" + nd.name;
-    }
-    var msgs = document.getElementById("chat-messages");
-    if (msgs) {
-      var wb = document.createElement("div");
-      wb.style.cssText = "background:#f0f9ff;border:1px solid #bae6fd;color:#0c4a6e;border-radius:10px;padding:8px 10px;font-size:12px;margin:6px 0;";
-      wb.textContent = "我們來到【" + nd.name + "】囉！您可以環視 360° 街景，或點擊下方按鈕快速了解它的故事。";
-      msgs.appendChild(wb);
-      msgs.scrollTop = msgs.scrollHeight;
-    }
-  }
-  setInterval(syncChatLocationV2, 600);
-
-  // --- Module B: Enhanced Minimap (Street Grid + Compass + Labels + Category Icons) ---
-  function enhanceMinimapV2() {
-    var mc = document.getElementById("mini-map-canvas");
-    if (!mc) return;
-    if (!document.getElementById("v2-mm-compass")) {
-      var cp = document.createElement("div");
-      cp.id = "v2-mm-compass";
-      cp.className = "v2-mm-compass";
-      cp.textContent = "N ↑";
-      mc.appendChild(cp);
-    }
-    if (!document.getElementById("v2-mm-streets")) {
-      var svgNS = "http://www.w3.org/2000/svg";
-      var svg = document.createElementNS(svgNS, "svg");
-      svg.id = "v2-mm-streets";
-      svg.setAttribute("class", "v2-mm-svg");
-      svg.setAttribute("viewBox", "0 0 100 100");
-      // Dadaocheng core arterial roads: Dihua St, Minsheng W Rd, Yanping N Rd, Tamsui River
-      svg.innerHTML =
-        "<rect x='0' y='0' width='14' height='100' fill='rgba(56,189,248,0.22)' />" +
-        "<text x='3' y='50' font-size='4' fill='#0369a1' transform='rotate(-90 3 50)'>淡水河岸</text>" +
-        "<line x1='50' y1='8' x2='50' y2='92' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='2 1' />" +
-        "<text x='51.5' y='24' font-size='3.8' fill='#475569'>迪化街</text>" +
-        "<line x1='14' y1='55' x2='92' y2='55' stroke='#94a3b8' stroke-width='1.5' />" +
-        "<text x='64' y='53' font-size='3.8' fill='#475569'>民生西路</text>" +
-        "<line x1='74' y1='8' x2='74' y2='92' stroke='#cbd5e1' stroke-width='1.2' />" +
-        "<text x='75' y='78' font-size='3.8' fill='#475569'>延平北路</text>";
-      mc.insertBefore(svg, mc.firstChild);
-    }
-    // Add compact number/icon labels to dots
-    var dots = mc.querySelectorAll(".mm-dot, [data-node-id]");
-    if (typeof nodesData !== "undefined" && Array.isArray(nodesData)) {
-      mc.querySelectorAll(".v2-node-lbl").forEach(function(n) { n.remove(); });
-      nodesData.forEach(function(nd) {
-        var lbl = document.createElement("span");
-        lbl.className = "v2-node-lbl";
-        lbl.style.left = (nd.x || 50) + "%";
-        lbl.style.top = (nd.y || 50) + "%";
-        lbl.textContent = (V2_CATEGORY_ICON[nd.id] || "•") + nd.id.replace("N", "");
-        mc.appendChild(lbl);
-      });
-    }
-    var box = mc.parentElement;
-    if (box && !document.getElementById("v2-mm-legend")) {
-      var lg = document.createElement("div");
-      lg.id = "v2-mm-legend";
-      lg.className = "v2-mm-legend";
-      lg.textContent = "⛩️廟宇 🍵茶行 🏛️古蹟 📚文創 ⛴️碼頭";
-      box.appendChild(lg);
-    }
-  }
-
-  // --- Module C & D: Strict Honest Fallback Check & API Error Interception ---
-  function v2RenderFriendlyError(status) {
-    var map = {
-      402: "AI 導覽服務額度暫時不足，請稍後再試或通知研究人員協助補充額度。",
-      429: "目前詢問人數較多，系統正在排隊中，請稍候幾秒再點擊「重新嘗試」。",
-      500: "伺服器暫時忙碌中，請點擊「重新嘗試」再次提問。"
-    };
-    return map[status] || "AI 導覽連線暫時異常，請確認網路狀態後點擊「重新嘗試」。";
-  }
-  window.v2RenderFriendlyError = v2RenderFriendlyError;
-
-  // Expose CSV v2.0 extra fields builder for both Pilot & Formal exports
-  window.v2BuildExtraCsvData = function(r) {
-    var v2 = (r && r.v2Meta) || {};
-    var spots = (r && Array.isArray(r.selectedSpots)) ? r.selectedSpots : [];
-    var pre = (r && r.preAnswers) || {};
-    var riskArr = Array.isArray(pre.RISK01) ? pre.RISK01 : (pre.RISK01 ? String(pre.RISK01).split("|") : []);
-    return {
-      System_Version: v2.systemVersion || window.TVR_SYSTEM_VERSION,
-      Active_Interaction_Sec: v2.activeInteractionSec !== undefined ? v2.activeInteractionSec : Math.min(1800, Number((r && r.totalDwellSec) || 0)),
-      BG01: pre.BG01 || (r && r.birthYear) || "",
-      BG02: pre.BG02 || "",
-      BG03: pre.BG03 || "",
-      BG04: pre.BG04 || "",
-      BG05a: pre.BG05a || "",
-      BG05b: pre.BG05b || "",
-      TF01: pre.TF01 || "", TF02: pre.TF02 || "", TF03: pre.TF03 || "",
-      AIL01: pre.AIL01 || "", AIL02: pre.AIL02 || "", AIL03: pre.AIL03 || "", AIL04: pre.AIL04 || "",
-      TT01: pre.TT01 || "", TT02: pre.TT02 || "",
-      RISK01_Selected: riskArr.join(" | "),
-      RISK01_Count: riskArr.length,
-      Inline_Citation_Clicks: v2.inlineCitationClicks || 0,
-      HonestFallback_Triggered: v2.honestFallbackTriggered || 0,
-      Structured_ErrorReport_Tags: Array.isArray(v2.structuredErrorTags) ? v2.structuredErrorTags.join(" | ") : "",
-      Selected_3_Spots_Valid: (new Set(spots).size >= 3) ? "TRUE" : "FALSE"
-    };
-  };
-
-  document.addEventListener("DOMContentLoaded", function() {
-    mountV2UiWiring();
-    var vr = document.getElementById("view-vr");
-    if (vr) _vrObserver.observe(vr, { attributes: true, attributeFilter: ["class"] });
-  });
-})();
-
-</script>
-</body></html>";
+   "</div></body></html>";
  }
 
 
@@ -3652,6 +3177,481 @@
  boot();
  }
 })();
+</script>
+
+<!-- v2.0 Gate Warning Banner -->
+<div id="v2-gate-banner" class="v2-gate-banner" role="alert"></div>
+
+<!-- v2.0 Collapsible Auto-Verified Task Card (Zero Manual Checkboxes!) -->
+<div id="v2-task-card" class="v2-task-card collapsed hidden">
+  <div class="v2-task-bar" id="v2-task-bar-toggle">
+    <span>任務進度 <strong id="v2-task-cnt">0/4</strong>｜<span id="v2-task-hint-txt">▾ 展開說明</span></span>
+    <span style="font-size:11px; opacity:0.9;">系統自動判定</span>
+  </div>
+  <div class="v2-task-body">
+    <div id="v2-t1" class="v2-task-item"><span class="v2-badge-check" id="v2-t1-b">1</span><div><strong>空間定位與官方查證</strong><div style="color:#cbd5e1;">前往【大稻埕慈聖宮】或【郭怡美書店】，發送 AI 提問並確認含「官方資料」標籤。</div></div></div>
+    <div id="v2-t2" class="v2-task-item"><span class="v2-badge-check" id="v2-t2-b">2</span><div><strong>雙源交叉比對</strong><div style="color:#cbd5e1;">詢問特色體驗或餐飲推薦，觀察回覆是否同時含「官方資料」與「社群評論」來源。</div></div></div>
+    <div id="v2-t3" class="v2-task-item"><span class="v2-badge-check" id="v2-t3-b">3</span><div><strong>知識邊界／錯誤回報</strong><div style="color:#cbd5e1;">詢問資料庫外問題觸發「誠實降級」提示，或點選「錯誤回報」體驗一鍵回饋。</div></div></div>
+    <div id="v2-t4" class="v2-task-item"><span class="v2-badge-check" id="v2-t4-b">4</span><div><strong>自由探索選出 3 個景點</strong><div style="color:#cbd5e1;">自由探索階段至少再對 1 個景點詢問 AI，並選滿 3 個不重複景點按下確認提交。</div></div></div>
+    <button type="button" id="v2-btn-confirm-3spots" style="width:100%;margin-top:6px;padding:7px 10px;border:none;border-radius:8px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">確認提交 3 個景點 (<span id="v2-confirm-cnt">0</span>/3)</button>
+  </div>
+</div>
+
+<!-- v2.0 3-Step Onboarding Spotlight Overlay -->
+<div id="v2-onboarding-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="導覽操作說明">
+  <div class="v2-onboard-card">
+    <h3 style="margin:0 0 6px;font-size:18px;color:#0f172a;">歡迎來到大稻埕 360° 實景導覽</h3>
+    <p style="margin:0 0 14px;font-size:13px;color:#475569;">只需 3 步驟即可順利完成探索（建議體驗時間 10–15 分鐘）：</p>
+    <div class="v2-onboard-step"><span class="v2-onboard-num">1</span><div><strong>拖曳探索 360° 街景與地圖</strong><div style="font-size:12px;color:#64748b;">可滑動旋轉街景，或點擊右下角標示街道與地標編號的小地圖切換景點。</div></div></div>
+    <div class="v2-onboard-step"><span class="v2-onboard-num">2</span><div><strong>詢問 AI 導覽員並留意來源標註</strong><div style="font-size:12px;color:#64748b;">每條重點旁都會標示「官方資料｜年份」或「社群評論」，點擊徽章可原地查核摘要。</div></div></div>
+    <div class="v2-onboard-step"><span class="v2-onboard-num">3</span><div><strong>完成任務並選出 3 個最想去的景點</strong><div style="font-size:12px;color:#64748b;">系統會自動勾選進度（無需手動打勾），集滿即可解鎖進入後測問卷！</div></div></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" id="v2-btn-skip-onboard" style="padding:8px 16px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;cursor:pointer;">一鍵跳過</button>
+      <button type="button" id="v2-btn-start-onboard" style="padding:8px 20px;border-radius:999px;border:none;background:#0f172a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">開始探索</button>
+    </div>
+  </div>
+</div>
+
+<!-- v2.0 Inline Citation Side Drawer -->
+<div id="v2-citation-drawer" class="hidden" role="region" aria-label="來源查核摘要">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong id="v2-cit-title" style="font-size:13.5px;color:#0f172a;">來源查核摘要</strong>
+    <button type="button" id="v2-cit-close" style="border:none;background:#f1f5f9;border-radius:999px;width:26px;height:26px;cursor:pointer;font-weight:700;">✕</button>
+  </div>
+  <div id="v2-cit-meta" style="font-size:11.5px;color:#475569;margin-bottom:8px;"></div>
+  <div id="v2-cit-excerpt" style="font-size:12.5px;line-height:1.6;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px;"></div>
+  <a id="v2-cit-link" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#0369a1;text-decoration:underline;font-weight:600;">開啟原始網頁 ↗</a>
+</div>
+
+<!-- v2.0 Structured One-Click Error Report Modal -->
+<div id="v2-error-modal" class="hidden" role="dialog" aria-modal="true" aria-label="回報資訊錯誤">
+  <div class="v2-onboard-card" style="max-width:410px;">
+    <h3 style="margin:0 0 6px;font-size:16px;color:#92400e;">⚠️ 標示疑慮／回報錯誤</h3>
+    <p style="margin:0 0 10px;font-size:12.5px;color:#475569;">目前節點：<strong id="v2-err-node-name">—</strong>（一鍵點選問題標籤即可送出）</p>
+    <div id="v2-err-tags" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <button type="button" class="v2-err-tag" data-tag="資訊過時">資訊過時</button>
+      <button type="button" class="v2-err-tag" data-tag="地點不符">地點不符</button>
+      <button type="button" class="v2-err-tag" data-tag="史實或內容有誤">史實或內容有誤</button>
+      <button type="button" class="v2-err-tag" data-tag="來源連結失效">來源連結失效</button>
+    </div>
+    <textarea id="v2-err-note" rows="3" placeholder="其他補充說明（選填）…" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:12.5px;box-sizing:border-box;margin-bottom:12px;"></textarea>
+    <div id="v2-err-confirm" style="display:none;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:10px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" id="v2-err-cancel" style="padding:7px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:12.5px;">關閉</button>
+      <button type="button" id="v2-err-submit" style="padding:7px 16px;border-radius:999px;border:none;background:#d97706;color:#fff;font-weight:700;cursor:pointer;font-size:12.5px;">送出回報</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ==================== Taipei VR Trial v2.0 Runtime Layer ====================
+(function initTaipeiVRTrialV2() {
+  window.TVR_EXPERIMENT_MODE = "PHASE1_RETEST";
+  window.TVR_SYSTEM_VERSION = "v2.0_Retest";
+
+  var V2_CATEGORY_ICON = {
+    N01: "🏛️", N02: "🏛️", N03: "🏮", N04: "🧵", N05: "⛩️",
+    N06: "ℹ️", N07: "🏠", N08: "📚", N09: "🌿", N10: "🧱",
+    N11: "⛩️", N12: "☕", N13: "⛪", N14: "🏠", N15: "⛴️",
+    N16: "🍵", N17: "🍵", N18: "🏛️", N19: "🏠", N20: "🏠"
+  };
+
+  var v2State = {
+    tasks: { t1: false, t2: false, t3: false, t4: false },
+    confirmedSpots: false,
+    freeExploreAiCount: 0,
+    inlineCitationClicks: 0,
+    honestFallbackTriggered: 0,
+    structuredErrorTags: [],
+    lastInteractionTs: Date.now(),
+    activeInteractionSec: 0,
+    idleTruncated: false,
+    onboardingSeen: false,
+    lastNodeId: null
+  };
+  window.v2State = v2State;
+
+  // --- Module A: Active Interaction Timer & 1800s (30-min) Idle Truncation ---
+  var _v2Tick = setInterval(function() {
+    var vr = document.getElementById("view-vr");
+    if (!vr || vr.classList.contains("hidden")) return;
+    var now = Date.now();
+    var idleSec = Math.round((now - v2State.lastInteractionTs) / 1000);
+    if (idleSec >= 1800) {
+      v2State.idleTruncated = true;
+      return; // Stop accumulating beyond 30-min idle cap
+    }
+    if (idleSec <= 120) {
+      v2State.activeInteractionSec += 1;
+    }
+    // Gentle elapsed timer display (no harsh red countdown)
+    var tm = document.getElementById("hud-timer");
+    if (tm) {
+      var mm = String(Math.floor(v2State.activeInteractionSec / 60)).padStart(2, "0");
+      var ss = String(v2State.activeInteractionSec % 60).padStart(2, "0");
+      tm.textContent = "探索時間 " + mm + ":" + ss + "（建議 10–15 分鐘）";
+      tm.style.background = "rgba(15,23,42,0.72)";
+      tm.style.color = "#e2e8f0";
+    }
+  }, 1000);
+
+  function touchActivity() {
+    v2State.lastInteractionTs = Date.now();
+  }
+  ["pointerdown", "keydown", "scroll", "wheel"].forEach(function(evt) {
+    window.addEventListener(evt, touchActivity, { passive: true });
+  });
+
+  // --- Module A: Automated Task Gate UI Sync ---
+  function v2UpdateTaskUI(justCompletedKey, toastText) {
+    var doneCount = ["t1","t2","t3","t4"].filter(function(k) { return v2State.tasks[k]; }).length;
+    var cntEl = document.getElementById("v2-task-cnt");
+    if (cntEl) cntEl.textContent = doneCount + "/4";
+    ["t1","t2","t3","t4"].forEach(function(k, idx) {
+      var row = document.getElementById("v2-" + k);
+      var badge = document.getElementById("v2-" + k + "-b");
+      if (row) row.classList.toggle("done", !!v2State.tasks[k]);
+      if (badge) badge.textContent = v2State.tasks[k] ? "✓" : String(idx + 1);
+    });
+    var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
+    var cc = document.getElementById("v2-confirm-cnt");
+    if (cc) cc.textContent = String(spots.length);
+
+    var finishBtn = document.getElementById("btn-finish-vr");
+    if (finishBtn) {
+      var unlocked = v2State.tasks.t1 && v2State.tasks.t2 && v2State.tasks.t3 && v2State.tasks.t4 && spots.length >= 3;
+      finishBtn.disabled = !unlocked;
+      finishBtn.style.opacity = unlocked ? "1" : "0.52";
+      finishBtn.style.cursor = unlocked ? "pointer" : "not-allowed";
+      finishBtn.title = unlocked ? "已完成所有任務，點此進入後測問卷" : getMissingGateReason();
+    }
+    if (justCompletedKey && toastText) {
+      showV2GateBanner("✓ " + toastText, "#059669");
+    }
+  }
+  window.v2UpdateTaskUI = v2UpdateTaskUI;
+
+  function getMissingGateReason() {
+    var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
+    if (!v2State.tasks.t1) return "尚缺任務 1：前往【大稻埕慈聖宮】或【郭怡美書店】詢問 AI 並檢視「官方資料」標籤";
+    if (!v2State.tasks.t2) return "尚缺任務 2：向 AI 詢問特色體驗或餐飲，觸發「官方資料＋社群評論」雙源對照";
+    if (!v2State.tasks.t3) return "尚缺任務 3：詢問資料庫外問題觸發「誠實降級」，或點擊「錯誤回報」";
+    if (spots.length < 3) return "請再挑選 " + (3 - spots.length) + " 個想造訪的景點即可進入後測";
+    if (!v2State.tasks.t4) return "請點擊任務卡中的「確認提交 3 個景點」以解鎖後測問卷";
+    return "";
+  }
+
+  var _v2BannerTimer = null;
+  function showV2GateBanner(msg, bgColor) {
+    var b = document.getElementById("v2-gate-banner");
+    if (!b) return;
+    b.textContent = msg;
+    b.style.background = bgColor || "rgba(180,83,9,0.96)";
+    b.classList.add("show");
+    if (_v2BannerTimer) clearTimeout(_v2BannerTimer);
+    _v2BannerTimer = setTimeout(function() { b.classList.remove("show"); }, 3600);
+  }
+  window.showV2GateBanner = showV2GateBanner;
+
+  // --- Module B: Collapsible Task Card, Onboarding Overlay & Enhanced Minimap ---
+  function mountV2UiWiring() {
+    // Hide legacy manual-checkbox task card so users cannot manually tick T1-T4
+    var oldCard = document.getElementById("pilot-task-card");
+    if (oldCard) oldCard.style.display = "none";
+
+    var v2Card = document.getElementById("v2-task-card");
+    var bar = document.getElementById("v2-task-bar-toggle");
+    if (bar && v2Card) {
+      bar.addEventListener("click", function() {
+        v2Card.classList.toggle("collapsed");
+        var h = document.getElementById("v2-task-hint-txt");
+        if (h) h.textContent = v2Card.classList.contains("collapsed") ? "▾ 展開說明" : "▴ 收合";
+      });
+    }
+
+    var confirmBtn = document.getElementById("v2-btn-confirm-3spots");
+    if (confirmBtn) {
+      confirmBtn.addEventListener("click", function() {
+        var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
+        if (spots.length < 3) {
+          showV2GateBanner("目前僅選取 " + spots.length + "/3 個景點，請再挑選 " + (3 - spots.length) + " 個不重複景點");
+          return;
+        }
+        if (v2State.freeExploreAiCount < 1) {
+          showV2GateBanner("自由探索階段請至少再對 1 個景點詢問 AI 導覽員後再確認提交");
+          return;
+        }
+        v2State.confirmedSpots = true;
+        if (!v2State.tasks.t4) {
+          v2State.tasks.t4 = true;
+          v2UpdateTaskUI("t4", "任務四完成！已解鎖「進入後測問卷」");
+        } else {
+          v2UpdateTaskUI();
+        }
+      });
+    }
+
+    // Gate guard on finishVR button
+    var fBtn = document.getElementById("btn-finish-vr");
+    if (fBtn) {
+      fBtn.addEventListener("click", function(e) {
+        var reason = getMissingGateReason();
+        if (reason) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showV2GateBanner(reason);
+        }
+      }, true);
+    }
+
+    // Onboarding buttons
+    var skipOb = document.getElementById("v2-btn-skip-onboard");
+    var startOb = document.getElementById("v2-btn-start-onboard");
+    var hideOb = function() {
+      v2State.onboardingSeen = true;
+      var ov = document.getElementById("v2-onboarding-overlay");
+      if (ov) ov.classList.add("hidden");
+    };
+    if (skipOb) skipOb.addEventListener("click", hideOb);
+    if (startOb) startOb.addEventListener("click", hideOb);
+
+    // Citation drawer close
+    var citClose = document.getElementById("v2-cit-close");
+    if (citClose) citClose.addEventListener("click", function() {
+      var dr = document.getElementById("v2-citation-drawer");
+      if (dr) dr.classList.add("hidden");
+    });
+
+    // Structured one-click error report modal
+    var errModal = document.getElementById("v2-error-modal");
+    var errSelected = new Set();
+    document.querySelectorAll(".v2-err-tag").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var t = btn.getAttribute("data-tag");
+        if (errSelected.has(t)) { errSelected.delete(t); btn.classList.remove("selected"); }
+        else { errSelected.add(t); btn.classList.add("selected"); }
+      });
+    });
+    var errCancel = document.getElementById("v2-err-cancel");
+    if (errCancel) errCancel.addEventListener("click", function() { errModal.classList.add("hidden"); });
+    var errSubmit = document.getElementById("v2-err-submit");
+    if (errSubmit) errSubmit.addEventListener("click", function() {
+      var tags = Array.from(errSelected);
+      if (tags.length === 0) { showV2GateBanner("請至少點選一個問題標籤"); return; }
+      var note = (document.getElementById("v2-err-note").value || "").trim();
+      var reportId = "ERR-" + Date.now().toString(36).toUpperCase();
+      v2State.structuredErrorTags.push(tags.join("+") + (note ? ":" + note : ""));
+      if (!v2State.tasks.t3) {
+        v2State.tasks.t3 = true;
+        v2UpdateTaskUI("t3", "任務三完成！感謝您的錯誤回報");
+      }
+      var cf = document.getElementById("v2-err-confirm");
+      if (cf) {
+        cf.style.display = "block";
+        cf.textContent = "已記錄您的回饋（編號：" + reportId + "），系統將納入校正。";
+      }
+      if (typeof fireBackendAsync === "function") {
+        var nd = (typeof getNode === "function" && typeof session !== "undefined") ? getNode(session.currentNodeId) : { id: "", name: "" };
+        fireBackendAsync({
+          action: "report_error",
+          studyPhase: window.TVR_EXPERIMENT_MODE === "PHASE1_RETEST" ? "pilot" : "formal",
+          systemVersion: window.TVR_SYSTEM_VERSION,
+          participantId: (typeof session !== "undefined" && session.pid) ? session.pid : "ANON",
+          nodeId: nd.id || "",
+          nodeName: nd.name || "",
+          channel: "structured_tag_v2",
+          detail: "[" + tags.join(",") + "] " + note + " (ReportID:" + reportId + ")"
+        });
+      }
+    });
+
+    // Intercept error report buttons globally to launch v2 structured modal
+    document.addEventListener("click", function(e) {
+      var btn = e.target.closest("#btn-report-error, .btn-report-err, [data-action='report-error']");
+      if (btn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var nd = (typeof getNode === "function" && typeof session !== "undefined") ? getNode(session.currentNodeId) : null;
+        var nm = document.getElementById("v2-err-node-name");
+        if (nm) nm.textContent = nd ? (nd.id + " " + nd.name) : "目前節點";
+        var cf = document.getElementById("v2-err-confirm");
+        if (cf) cf.style.display = "none";
+        document.getElementById("v2-err-note").value = "";
+        errSelected.clear();
+        document.querySelectorAll(".v2-err-tag").forEach(function(b) { b.classList.remove("selected"); });
+        errModal.classList.remove("hidden");
+        if (!v2State.tasks.t3) {
+          v2State.tasks.t3 = true;
+          v2UpdateTaskUI("t3", "任務三完成！已開啟結構化回報視窗");
+        }
+      }
+    }, true);
+
+    // Inline Citation Drawer Click Handler
+    document.addEventListener("click", function(e) {
+      var badge = e.target.closest(".v2-src-official, .v2-src-community");
+      if (!badge) return;
+      v2State.inlineCitationClicks += 1;
+      var isOff = badge.classList.contains("v2-src-official");
+      document.getElementById("v2-cit-title").textContent = isOff ? "官方資料查核摘要" : "社群評論查核摘要";
+      document.getElementById("v2-cit-meta").textContent = badge.getAttribute("data-meta") || (isOff ? "來源類型：官方資料｜更新年份：2026" : "來源類型：社群評論｜實訪彙整");
+      document.getElementById("v2-cit-excerpt").textContent = badge.getAttribute("data-excerpt") || "此段說明已依據系統收錄之大稻埕雙源資料庫關鍵引用句生成，無須跳離 360° 街景即可核對。";
+      var lnk = document.getElementById("v2-cit-link");
+      var url = badge.getAttribute("data-url") || "#";
+      lnk.href = url;
+      lnk.style.display = (url && url !== "#") ? "inline-block" : "none";
+      document.getElementById("v2-citation-drawer").classList.remove("hidden");
+    });
+
+    // Replace legacy contact emails everywhere with t110859008@ntut.edu.tw
+    var cEmailEl = document.getElementById("consent-contact-email");
+    if (cEmailEl) cEmailEl.textContent = "t110859008@ntut.edu.tw";
+  }
+
+  // --- Module B: Observe #view-vr activation & show onboarding + v2 task card ---
+  var _vrObserver = new MutationObserver(function() {
+    var vr = document.getElementById("view-vr");
+    if (!vr) return;
+    var visible = !vr.classList.contains("hidden");
+    var tCard = document.getElementById("v2-task-card");
+    if (tCard) tCard.classList.toggle("hidden", !visible);
+    if (visible && !v2State.onboardingSeen) {
+      var ov = document.getElementById("v2-onboarding-overlay");
+      if (ov) ov.classList.remove("hidden");
+    }
+    if (visible) {
+      enhanceMinimapV2();
+      syncChatLocationV2();
+      v2UpdateTaskUI();
+    }
+  });
+
+  // --- Module B: Cross-window Chat Location Sync ---
+  function syncChatLocationV2() {
+    if (typeof session === "undefined" || typeof getNode !== "function") return;
+    var nd = getNode(session.currentNodeId);
+    if (!nd || v2State.lastNodeId === nd.id) return;
+    v2State.lastNodeId = nd.id;
+    var hdr = document.querySelector(".chat-hdr, #chat-header, .ai-chat-header");
+    if (hdr) {
+      var pill = document.getElementById("v2-chat-loc-pill");
+      if (!pill) {
+        pill = document.createElement("span");
+        pill.id = "v2-chat-loc-pill";
+        pill.className = "v2-loc-pill";
+        hdr.appendChild(pill);
+      }
+      pill.textContent = "📍 目前位置：" + nd.name;
+    }
+    var msgs = document.getElementById("chat-messages");
+    if (msgs) {
+      var wb = document.createElement("div");
+      wb.style.cssText = "background:#f0f9ff;border:1px solid #bae6fd;color:#0c4a6e;border-radius:10px;padding:8px 10px;font-size:12px;margin:6px 0;";
+      wb.textContent = "我們來到【" + nd.name + "】囉！您可以環視 360° 街景，或點擊下方按鈕快速了解它的故事。";
+      msgs.appendChild(wb);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  }
+  setInterval(syncChatLocationV2, 600);
+
+  // --- Module B: Enhanced Minimap (Street Grid + Compass + Labels + Category Icons) ---
+  function enhanceMinimapV2() {
+    var mc = document.getElementById("mini-map-canvas");
+    if (!mc) return;
+    if (!document.getElementById("v2-mm-compass")) {
+      var cp = document.createElement("div");
+      cp.id = "v2-mm-compass";
+      cp.className = "v2-mm-compass";
+      cp.textContent = "N ↑";
+      mc.appendChild(cp);
+    }
+    if (!document.getElementById("v2-mm-streets")) {
+      var svgNS = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(svgNS, "svg");
+      svg.id = "v2-mm-streets";
+      svg.setAttribute("class", "v2-mm-svg");
+      svg.setAttribute("viewBox", "0 0 100 100");
+      // Dadaocheng core arterial roads: Dihua St, Minsheng W Rd, Yanping N Rd, Tamsui River
+      svg.innerHTML =
+        "<rect x='0' y='0' width='14' height='100' fill='rgba(56,189,248,0.22)' />" +
+        "<text x='3' y='50' font-size='4' fill='#0369a1' transform='rotate(-90 3 50)'>淡水河岸</text>" +
+        "<line x1='50' y1='8' x2='50' y2='92' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='2 1' />" +
+        "<text x='51.5' y='24' font-size='3.8' fill='#475569'>迪化街</text>" +
+        "<line x1='14' y1='55' x2='92' y2='55' stroke='#94a3b8' stroke-width='1.5' />" +
+        "<text x='64' y='53' font-size='3.8' fill='#475569'>民生西路</text>" +
+        "<line x1='74' y1='8' x2='74' y2='92' stroke='#cbd5e1' stroke-width='1.2' />" +
+        "<text x='75' y='78' font-size='3.8' fill='#475569'>延平北路</text>";
+      mc.insertBefore(svg, mc.firstChild);
+    }
+    // Add compact number/icon labels to dots
+    var dots = mc.querySelectorAll(".mm-dot, [data-node-id]");
+    if (typeof nodesData !== "undefined" && Array.isArray(nodesData)) {
+      mc.querySelectorAll(".v2-node-lbl").forEach(function(n) { n.remove(); });
+      nodesData.forEach(function(nd) {
+        var lbl = document.createElement("span");
+        lbl.className = "v2-node-lbl";
+        lbl.style.left = (nd.x || 50) + "%";
+        lbl.style.top = (nd.y || 50) + "%";
+        lbl.textContent = (V2_CATEGORY_ICON[nd.id] || "•") + nd.id.replace("N", "");
+        mc.appendChild(lbl);
+      });
+    }
+    var box = mc.parentElement;
+    if (box && !document.getElementById("v2-mm-legend")) {
+      var lg = document.createElement("div");
+      lg.id = "v2-mm-legend";
+      lg.className = "v2-mm-legend";
+      lg.textContent = "⛩️廟宇 🍵茶行 🏛️古蹟 📚文創 ⛴️碼頭";
+      box.appendChild(lg);
+    }
+  }
+
+  // --- Module C & D: Strict Honest Fallback Check & API Error Interception ---
+  function v2RenderFriendlyError(status) {
+    var map = {
+      402: "AI 導覽服務額度暫時不足，請稍後再試或通知研究人員協助補充額度。",
+      429: "目前詢問人數較多，系統正在排隊中，請稍候幾秒再點擊「重新嘗試」。",
+      500: "伺服器暫時忙碌中，請點擊「重新嘗試」再次提問。"
+    };
+    return map[status] || "AI 導覽連線暫時異常，請確認網路狀態後點擊「重新嘗試」。";
+  }
+  window.v2RenderFriendlyError = v2RenderFriendlyError;
+
+  // Expose CSV v2.0 extra fields builder for both Pilot & Formal exports
+  window.v2BuildExtraCsvData = function(r) {
+    var v2 = (r && r.v2Meta) || {};
+    var spots = (r && Array.isArray(r.selectedSpots)) ? r.selectedSpots : [];
+    var pre = (r && r.preAnswers) || {};
+    var riskArr = Array.isArray(pre.RISK01) ? pre.RISK01 : (pre.RISK01 ? String(pre.RISK01).split("|") : []);
+    return {
+      System_Version: v2.systemVersion || window.TVR_SYSTEM_VERSION,
+      Active_Interaction_Sec: v2.activeInteractionSec !== undefined ? v2.activeInteractionSec : Math.min(1800, Number((r && r.totalDwellSec) || 0)),
+      BG01: pre.BG01 || (r && r.birthYear) || "",
+      BG02: pre.BG02 || "",
+      BG03: pre.BG03 || "",
+      BG04: pre.BG04 || "",
+      BG05a: pre.BG05a || "",
+      BG05b: pre.BG05b || "",
+      TF01: pre.TF01 || "", TF02: pre.TF02 || "", TF03: pre.TF03 || "",
+      AIL01: pre.AIL01 || "", AIL02: pre.AIL02 || "", AIL03: pre.AIL03 || "", AIL04: pre.AIL04 || "",
+      TT01: pre.TT01 || "", TT02: pre.TT02 || "",
+      RISK01_Selected: riskArr.join(" | "),
+      RISK01_Count: riskArr.length,
+      Inline_Citation_Clicks: v2.inlineCitationClicks || 0,
+      HonestFallback_Triggered: v2.honestFallbackTriggered || 0,
+      Structured_ErrorReport_Tags: Array.isArray(v2.structuredErrorTags) ? v2.structuredErrorTags.join(" | ") : "",
+      Selected_3_Spots_Valid: (new Set(spots).size >= 3) ? "TRUE" : "FALSE"
+    };
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    mountV2UiWiring();
+    var vr = document.getElementById("view-vr");
+    if (vr) _vrObserver.observe(vr, { attributes: true, attributeFilter: ["class"] });
+  });
+})();
+
 </script>
 </body>
 </html>
