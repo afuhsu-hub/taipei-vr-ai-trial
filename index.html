@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.8.1 (Formal Study)｜大稻埕 360° 實景AI 導覽行前體驗 [v2.2 Formal]</title>
+<title>Taipei VR Trial v6.8.1 (Formal Study)｜大稻埕 360° 實景AI 導覽行前體驗 [v2.3 Formal]</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -414,6 +414,75 @@
   .v21-dot-btn { width: 34px; height: 34px; font-size: 12px; }
 }
 
+
+/* === v2.3 Merged Top HUD Task Trigger & Vivid Drawer === */
+.v2-hud-task-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 12px; border-radius: 999px; border: 1.5px solid rgba(254, 215, 170, 0.85);
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55), 0 4px 12px rgba(234, 88, 12, 0.35);
+  animation: v2PulseAmber 2.4s ease-in-out infinite;
+  transition: all 0.25s ease; white-space: nowrap;
+}
+.v2-hud-task-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.v2-hud-task-btn.is-complete {
+  border-color: rgba(167, 243, 208, 0.95);
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 4px 14px rgba(5, 150, 105, 0.4);
+  animation: v2PulseGreen 2.4s ease-in-out infinite;
+}
+.v2-hud-task-btn.is-open {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.35);
+  animation: none;
+}
+.v2-hud-dots {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.26);
+}
+.v2-hud-dot {
+  width: 14px; height: 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 900; line-height: 1;
+  background: rgba(255, 255, 255, 0.26); color: rgba(255, 255, 255, 0.85);
+  transition: all 0.25s ease;
+}
+.v2-hud-dot.done {
+  background: #10b981; color: #fff; box-shadow: 0 0 6px rgba(16, 185, 129, 0.9);
+  transform: scale(1.08);
+}
+.v2-hud-chev {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 7px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.25); font-size: 11px; font-weight: 800;
+}
+@keyframes v2PulseAmber {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55), 0 4px 12px rgba(234, 88, 12, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0), 0 4px 16px rgba(234, 88, 12, 0.5); }
+}
+@keyframes v2PulseGreen {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 4px 14px rgba(5, 150, 105, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0), 0 4px 18px rgba(5, 150, 105, 0.55); }
+}
+/* Reposition drawer directly below merged top HUD bar and hide redundant collapsed pill */
+.v2-task-card {
+  top: 62px !important; left: 50% !important; right: auto !important;
+  transform: translateX(-50%) !important;
+  width: 390px !important; max-width: calc(100vw - 24px) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.65) !important;
+  background: rgba(15, 23, 42, 0.94) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5) !important;
+}
+.v2-task-card.collapsed { display: none !important; }
+.v2-task-card.is-all-done { border-color: rgba(52, 211, 153, 0.85) !important; }
+.v2-task-card .v2-task-bar {
+  background: linear-gradient(90deg, #b45309, #c2410c) !important;
+}
+.v2-task-card.is-all-done .v2-task-bar {
+  background: linear-gradient(90deg, #059669, #047857) !important;
+}
+/* === End v2.3 Merged Top HUD === */
+
 </style>
 </head>
 <body>
@@ -521,6 +590,18 @@
  <span class="hud-pill hud-timer" id="hud-timer">探索時間 00:00（建議 10–15 分鐘）</span>
  <span class="hud-pill" id="hud-ai-count-pill" style="background:rgba(59,130,246,0.3); color:#bfdbfe;">AI互動 0 次</span>
  <span class="hud-pill hud-itinerary" id="hud-itinerary-pill">我的行程 (0/3)</span>
+ <button type="button" class="v2-hud-task-btn" id="v2-hud-task-btn" aria-expanded="false" title="點此展開／收合任務達成情形與快速跳轉">
+  <span id="v2-hud-task-icon">📋</span>
+  <span>任務 <span id="v2-hud-task-cnt">0/4</span></span>
+  <span class="v2-hud-dots" aria-hidden="true">
+    <span class="v2-hud-dot" id="v2-dot-t1">1</span>
+    <span class="v2-dot-sep" style="display:none;"></span>
+    <span class="v2-hud-dot" id="v2-dot-t2">2</span>
+    <span class="v2-hud-dot" id="v2-dot-t3">3</span>
+    <span class="v2-hud-dot" id="v2-dot-t4">4</span>
+  </span>
+  <span class="v2-hud-chev" id="v2-hud-task-chev">▾ 展開</span>
+ </button>
  <button type="button" class="hud-finish-btn" id="btn-finish-vr" style="opacity:0.78;">完成探索 → 後測</button>
  </div>
  <div id="node-toast" class="node-toast"></div>
@@ -3077,6 +3158,18 @@
  return _svPendingConfigPromise;
  }
 
+ // === v2.3 Global Bridge Exports for v2.0/v2.3 Survey & Runtime Layers ===
+ window.session = session;
+ window.startVRExperience = startVRExperience;
+ window.enterNode = enterNode;
+ window.getNode = getNode;
+ window.nodesData = nodesData;
+ window.invokeBackend = invokeBackend;
+ window.fireBackendAsync = fireBackendAsync;
+ window.updateTimerDisplay = updateTimerDisplay;
+ window.showToast = showToast;
+ // === End Global Bridge Exports ===
+
  function boot() {
  bindAllEvents();
  renderLandingMission();
@@ -3163,7 +3256,7 @@
 // ==================== Taipei VR Trial v2.0 Runtime Layer ====================
 (function initTaipeiVRTrialV2() {
   window.TVR_EXPERIMENT_MODE = "PHASE2_FORMAL";
-  window.TVR_SYSTEM_VERSION = "v2.0_Formal";
+  window.TVR_SYSTEM_VERSION = "v2.3_Formal";
 
   var V2_CATEGORY_ICON = {
     N01: "🏛️", N02: "🏛️", N03: "🏮", N04: "🧵", N05: "⛩️",
@@ -3221,13 +3314,29 @@
   // --- Module A: Automated Task Gate UI Sync ---
   function v2UpdateTaskUI(justCompletedKey, toastText) {
     var doneCount = ["t1","t2","t3","t4"].filter(function(k) { return v2State.tasks[k]; }).length;
+    var allDone = doneCount === 4;
     var cntEl = document.getElementById("v2-task-cnt");
     if (cntEl) cntEl.textContent = doneCount + "/4";
+    var hudCnt = document.getElementById("v2-hud-task-cnt");
+    if (hudCnt) hudCnt.textContent = doneCount + "/4";
+    var hudIcon = document.getElementById("v2-hud-task-icon");
+    if (hudIcon) hudIcon.textContent = allDone ? "🎉" : "📋";
+    var hudBtn = document.getElementById("v2-hud-task-btn");
+    if (hudBtn) hudBtn.classList.toggle("is-complete", allDone);
+    var v2Card = document.getElementById("v2-task-card");
+    if (v2Card) v2Card.classList.toggle("is-all-done", allDone);
+
     ["t1","t2","t3","t4"].forEach(function(k, idx) {
+      var isDone = !!v2State.tasks[k];
       var row = document.getElementById("v2-" + k);
       var badge = document.getElementById("v2-" + k + "-b");
-      if (row) row.classList.toggle("done", !!v2State.tasks[k]);
-      if (badge) badge.textContent = v2State.tasks[k] ? "✓" : String(idx + 1);
+      if (row) row.classList.toggle("done", isDone);
+      if (badge) badge.textContent = isDone ? "✓" : String(idx + 1);
+      var dot = document.getElementById("v2-dot-" + k);
+      if (dot) {
+        dot.classList.toggle("done", isDone);
+        dot.textContent = isDone ? "✓" : String(idx + 1);
+      }
     });
     var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
     var cc = document.getElementById("v2-confirm-cnt");
@@ -3237,8 +3346,10 @@
     if (finishBtn) {
       var unlocked = v2State.tasks.t1 && v2State.tasks.t2 && v2State.tasks.t3 && v2State.tasks.t4 && spots.length >= 3;
       finishBtn.disabled = !unlocked;
-      finishBtn.style.opacity = unlocked ? "1" : "0.52";
+      finishBtn.style.opacity = unlocked ? "1" : "0.55";
       finishBtn.style.cursor = unlocked ? "pointer" : "not-allowed";
+      finishBtn.style.background = unlocked ? "linear-gradient(135deg,#10b981,#059669)" : "";
+      finishBtn.style.boxShadow = unlocked ? "0 0 16px rgba(16,185,129,0.75)" : "";
       finishBtn.title = unlocked ? "已完成所有任務，點此進入後測問卷" : getMissingGateReason();
     }
     if (justCompletedKey && toastText) {
@@ -3277,11 +3388,28 @@
 
     var v2Card = document.getElementById("v2-task-card");
     var bar = document.getElementById("v2-task-bar-toggle");
+    var hudTaskBtn = document.getElementById("v2-hud-task-btn");
+    var hudChev = document.getElementById("v2-hud-task-chev");
+    function setTaskDrawerOpen(open) {
+      if (!v2Card) return;
+      v2Card.classList.toggle("collapsed", !open);
+      if (hudTaskBtn) {
+        hudTaskBtn.classList.toggle("is-open", open);
+        hudTaskBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (hudChev) hudChev.textContent = open ? "▴ 收合" : "▾ 展開";
+      var h = document.getElementById("v2-task-hint-txt");
+      if (h) h.textContent = open ? "▴ 收合面板" : "▾ 展開說明";
+    }
+    if (hudTaskBtn && v2Card) {
+      hudTaskBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        setTaskDrawerOpen(v2Card.classList.contains("collapsed"));
+      });
+    }
     if (bar && v2Card) {
       bar.addEventListener("click", function() {
-        v2Card.classList.toggle("collapsed");
-        var h = document.getElementById("v2-task-hint-txt");
-        if (h) h.textContent = v2Card.classList.contains("collapsed") ? "▾ 展開說明" : "▴ 收合";
+        setTaskDrawerOpen(false);
       });
     }
 
@@ -3573,7 +3701,7 @@
 
 (function() {
   var MODE = window.TVR_EXPERIMENT_MODE || "PHASE2_FORMAL";
-  var SYS_VER = "v2.2_Formal";
+  var SYS_VER = "v2.3_Formal";
   window.TVR_SYSTEM_VERSION = SYS_VER;
 
   var v21Pre = {};
@@ -3948,17 +4076,19 @@
       System_Version: SYS_VER
     }, v21Pre);
 
-    if (typeof invokeBackend === "function") {
-      try { invokeBackend(payload).catch(function(){}); } catch(e) {}
+    if (typeof window.invokeBackend === "function") {
+      try { window.invokeBackend(payload).catch(function(){}); } catch(e) {}
+    } else if (typeof window.fireBackendAsync === "function") {
+      try { window.fireBackendAsync(payload); } catch(e) {}
     }
 
     // Transition to 360 VR exploration view
     document.getElementById("view-pretest").classList.add("hidden");
     document.getElementById("view-vr").classList.remove("hidden");
-    if (typeof startVRSession === "function") {
-      try { startVRSession(); } catch(e) {}
-    } else if (typeof loadNode === "function") {
-      try { loadNode((typeof session !== "undefined" && session.currentNodeId) || "N03"); } catch(e) {}
+    if (typeof window.startVRExperience === "function") {
+      try { window.startVRExperience(); } catch(e) { console.error("startVRExperience error:", e); }
+    } else if (typeof window.enterNode === "function") {
+      try { window.enterNode((window.session && window.session.currentNodeId) || "N03", "start"); } catch(e) { console.error("enterNode error:", e); }
     }
     var ob = document.getElementById("v2-onboarding-overlay");
     if (ob) ob.classList.remove("hidden");
@@ -4085,7 +4215,7 @@
     errBox.style.display = "none";
 
     var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
-    var tState = window.__v2State || { tasks: {}, activeInteractionSec: 0, inlineCitationClicks: 0, honestFallbackTriggered: 0, errorReportTags: [] };
+    var tState = window.v2State || { tasks: {}, activeInteractionSec: 0, inlineCitationClicks: 0, honestFallbackTriggered: 0, structuredErrorTags: [] };
     var hitlEvs = (typeof session !== "undefined" && Array.isArray(session.hitlEvents)) ? session.hitlEvents : [];
     var payload = {
       action: "save_posttest",
@@ -4106,8 +4236,8 @@
       HonestFallback_Triggered: tState.honestFallbackTriggered || 0,
       HITL_Events_Count: hitlEvs.length,
       HITL_Action_Sequence: hitlEvs.map(function(e){ return e.hitlAction || e.eventType || ""; }).filter(Boolean).join(">").substring(0, 500),
-      ErrorReports_Count: (tState.errorReportTags || []).length,
-      Structured_ErrorReport_Tags: (tState.errorReportTags || []).join("|"),
+      ErrorReports_Count: (tState.structuredErrorTags || []).length,
+      Structured_ErrorReport_Tags: (tState.structuredErrorTags || []).join("|"),
       pre: v21Pre,
       post: v21Post
     };
@@ -4128,8 +4258,8 @@
       window.scrollTo(0, 0);
     }
 
-    if (typeof invokeBackend === "function") {
-      invokeBackend(payload).then(showComplete).catch(showComplete);
+    if (typeof window.invokeBackend === "function") {
+      window.invokeBackend(payload).then(showComplete).catch(showComplete);
     } else {
       showComplete();
     }
@@ -4175,7 +4305,7 @@
   function renderV22Admin() {
     var panel = document.getElementById("admin-tab-survey");
     if (!panel) return;
-    var modeLabel = isRetest ? "PHASE1_RETEST（專家複測・方案 A｜v2.2_Retest）" : "PHASE2_FORMAL（一般大眾正式版｜v2.2_Formal）";
+    var modeLabel = isRetest ? "PHASE1_RETEST（專家複測・方案 A｜v2.3_Retest）" : "PHASE2_FORMAL（一般大眾正式版｜v2.3_Formal）";
     var preCnt = isRetest ? 19 : 17;
     var postCnt = isRetest ? 67 : 54;
     var h = '<div style="margin-bottom:14px;padding:12px 16px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;">';
