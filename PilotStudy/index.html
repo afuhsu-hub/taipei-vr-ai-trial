@@ -1738,6 +1738,7 @@
  }
 
  function appendAIMessage(text, badge, showHitl, nodeRef, citedUrls) {
+ if (typeof window.v2EvaluateAiReply === "function" && String(text || "").indexOf("歡迎參與") === -1) { window.v2EvaluateAiReply(text, badge, nodeRef, citedUrls); }
  var box = document.getElementById("chat-messages");
  var div = document.createElement("div");
  div.className = "msg-bubble msg-ai";
@@ -3488,6 +3489,61 @@
   }
   window.v2UpdateTaskUI = v2UpdateTaskUI;
 
+  // --- v2.3.1 Auto-Evaluate Tasks T1/T2/T3/T4 from AI Replies & Live State ---
+  window.v2EvaluateAiReply = function(replyText, sourceLabel, nodeObj, sourcesArr) {
+    try {
+      var nd = nodeObj || ((typeof getNode === "function" && typeof session !== "undefined") ? getNode(session.currentNodeId) : null);
+      var nid = nd ? nd.id : ((typeof session !== "undefined") ? session.currentNodeId : "");
+      var srcStr = String(sourceLabel || "") + " " + (Array.isArray(sourcesArr) ? sourcesArr.map(function(s){ return (s.title || "") + " " + (s.category || ""); }).join(" ") : "");
+      var txt = String(replyText || "");
+
+      var isSystemErr = txt.indexOf("後端回傳訊息") !== -1 || txt.indexOf("呼叫失敗") !== -1;
+      var hasOfficial = srcStr.indexOf("官方") !== -1 || txt.indexOf("官方資料") !== -1;
+      var hasCommunity = srcStr.indexOf("社群") !== -1 || txt.indexOf("社群評論") !== -1;
+      var isFallback = txt.indexOf("目前查無此問題") !== -1 || txt.indexOf("無法直接回答") !== -1 || txt.indexOf("誠實降級") !== -1 || srcStr.indexOf("知識邊界") !== -1;
+
+      var updated = false;
+      var toastMsg = "";
+      var justKey = null;
+
+      // Task 1: at N11 (慈聖宮) or N08 (郭怡美書店) with official source
+      if (!v2State.tasks.t1 && !isSystemErr && (nid === "N11" || nid === "N08") && hasOfficial) {
+        v2State.tasks.t1 = true;
+        updated = true; justKey = "t1"; toastMsg = "任務一完成！已於指定景點完成官方資料查證";
+      }
+      // Task 2: dual-source (both Official and Community)
+      if (!v2State.tasks.t2 && !isSystemErr && hasOfficial && hasCommunity) {
+        v2State.tasks.t2 = true;
+        updated = true; justKey = "t2"; toastMsg = "任務二完成！已觸發「官方資料＋社群評論」雙源對照";
+      }
+      // Task 3: honest fallback triggered
+      if (!v2State.tasks.t3 && isFallback) {
+        v2State.tasks.t3 = true;
+        v2State.honestFallbackTriggered += 1;
+        updated = true; justKey = "t3"; toastMsg = "任務三完成！已觸發知識邊界誠實降級提醒";
+      }
+      // Track free-explore AI count
+      if (!isSystemErr) {
+        v2State.freeExploreAiCount += 1;
+      }
+      if (updated) {
+        v2UpdateTaskUI(justKey, toastMsg);
+      } else {
+        v2UpdateTaskUI();
+      }
+    } catch(err) { console.warn("v2EvaluateAiReply error:", err); }
+  };
+  var _v2LastSpotCount = -1;
+  setInterval(function() {
+    var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
+    if (spots.length !== _v2LastSpotCount) {
+      _v2LastSpotCount = spots.length;
+      v2UpdateTaskUI();
+    }
+  }, 500);
+  // --- End v2.3.1 Auto-Evaluate ---
+
+
   function getMissingGateReason() {
     var spots = (typeof session !== "undefined" && Array.isArray(session.selectedSpots)) ? session.selectedSpots : [];
     if (!v2State.tasks.t1) return "尚缺任務 1：前往【大稻埕慈聖宮】或【郭怡美書店】詢問 AI 並檢視「官方資料」標籤";
@@ -3551,7 +3607,8 @@
           showV2GateBanner("目前僅選取 " + spots.length + "/3 個景點，請再挑選 " + (3 - spots.length) + " 個不重複景點");
           return;
         }
-        if (v2State.freeExploreAiCount < 1) {
+        var totalAi = (typeof session !== 'undefined' && session.aiInteractionsCount) || 0;
+        if (v2State.freeExploreAiCount < 1 && totalAi < 1) {
           showV2GateBanner("自由探索階段請至少再對 1 個景點詢問 AI 導覽員後再確認提交");
           return;
         }
