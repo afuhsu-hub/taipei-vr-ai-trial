@@ -483,6 +483,69 @@
 }
 /* === End v2.3 Merged Top HUD === */
 
+
+/* === v2.3.2 Full-Height Resizable AI Guide Panel === */
+.chat-panel {
+  top: 12px !important;
+  bottom: 92px !important;
+  left: 16px !important;
+  height: auto !important;
+  max-height: none !important;
+  width: 340px;
+  min-width: 280px;
+  max-width: min(720px, calc(100vw - 32px));
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  resize: none;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35) !important;
+}
+.chat-panel.is-hidden, .chat-panel.hidden { display: none !important; }
+.chat-panel .chat-messages {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+}
+#gas-status-dot { display: none !important; }
+.v232-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nesw-resize;
+  z-index: 40;
+  background: linear-gradient(225deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.75) 28%, transparent 29%, transparent 100%);
+  border-top-right-radius: 14px;
+}
+.v232-resize-handle-right {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  right: 0;
+  width: 7px;
+  cursor: ew-resize;
+  z-index: 35;
+}
+.v232-resize-handle-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+  z-index: 35;
+}
+.v232-resize-hint {
+  font-size: 10.5px;
+  color: rgba(255,255,255,0.72);
+  margin-left: 6px;
+  font-weight: 500;
+}
+/* === End v2.3.2 Chat Panel === */
+
 </style>
 </head>
 <body>
@@ -629,7 +692,7 @@
  <div id="chat-panel" class="chat-panel">
  <div class="chat-header">
  <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px;">
- <span>AI導覽員（官方／社群雙源檢索）</span>
+ <span>AI導覽員</span><span class="v232-resize-hint">⤢ 可拖曳邊緣縮放</span>
  <span id="gas-status-dot" style="font-size:10.5px; background:rgba(255,255,255,0.2); padding:2px 7px; border-radius:999px;">檢查中</span>
  </div>
  <button type="button" id="btn-close-chat" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;">✕</button>
@@ -4414,6 +4477,87 @@
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook); else hook();
+})();
+</script>
+
+
+<script>
+(function initChatResizeV232() {
+  function setup() {
+    var panel = document.getElementById("chat-panel");
+    if (!panel || panel.dataset.v232ResizeBound) return;
+    panel.dataset.v232ResizeBound = "1";
+
+    var hTR = document.createElement("div");
+    hTR.className = "v232-resize-handle";
+    hTR.title = "拖曳調整 AI 導覽員視窗大小";
+    panel.appendChild(hTR);
+
+    var hR = document.createElement("div");
+    hR.className = "v232-resize-handle-right";
+    hR.title = "拖曳調整視窗寬度";
+    panel.appendChild(hR);
+
+    var hB = document.createElement("div");
+    hB.className = "v232-resize-handle-bottom";
+    hB.title = "拖曳調整視窗高度";
+    panel.appendChild(hB);
+
+    function startDrag(e, mode) {
+      e.preventDefault();
+      e.stopPropagation();
+      var rect = panel.getBoundingClientRect();
+      var startX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+      var startY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+      var startW = rect.width;
+      var startH = rect.height;
+      var startTop = rect.top;
+      var startBottom = rect.bottom;
+
+      function onMove(ev) {
+        var cx = ev.clientX || (ev.touches && ev.touches[0].clientX) || startX;
+        var cy = ev.clientY || (ev.touches && ev.touches[0].clientY) || startY;
+        var dx = cx - startX;
+        var dy = cy - startY;
+
+        if (mode === "right" || mode === "tr") {
+          var newW = Math.max(280, Math.min(Math.min(720, window.innerWidth - 32), startW + dx));
+          panel.style.width = newW + "px";
+        }
+        if (mode === "tr") {
+          var newTop = Math.max(8, Math.min(startBottom - 260, startTop + dy));
+          panel.style.top = newTop + "px";
+          panel.style.bottom = (window.innerHeight - startBottom) + "px";
+        }
+        if (mode === "bottom") {
+          var newBottomDist = Math.max(12, Math.min(window.innerHeight - startTop - 260, (window.innerHeight - startBottom) - dy));
+          panel.style.bottom = newBottomDist + "px";
+        }
+      }
+      function onUp() {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("touchend", onUp);
+      }
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      window.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("touchend", onUp);
+    }
+
+    hTR.addEventListener("mousedown", function(e) { startDrag(e, "tr"); });
+    hTR.addEventListener("touchstart", function(e) { startDrag(e, "tr"); }, { passive: false });
+    hR.addEventListener("mousedown", function(e) { startDrag(e, "right"); });
+    hR.addEventListener("touchstart", function(e) { startDrag(e, "right"); }, { passive: false });
+    hB.addEventListener("mousedown", function(e) { startDrag(e, "bottom"); });
+    hB.addEventListener("touchstart", function(e) { startDrag(e, "bottom"); }, { passive: false });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setup);
+  } else {
+    setup();
+  }
 })();
 </script>
 
