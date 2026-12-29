@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Taipei VR Trial v6.8.1 (Phase 1 Pilot Study)｜大稻埕 360° 實景AI 導覽專家前測 [v2.1 Retest]</title>
+<title>Taipei VR Trial v6.8.1 (Phase 1 Pilot Study)｜大稻埕 360° 實景AI 導覽專家前測 [v2.2 Retest]</title>
 <style>
  :root {
  --primary: #1e3a5f;
@@ -3293,7 +3293,7 @@
 // ==================== Taipei VR Trial v2.0 Runtime Layer ====================
 (function initTaipeiVRTrialV2() {
   window.TVR_EXPERIMENT_MODE = "PHASE1_RETEST";
-  window.TVR_SYSTEM_VERSION = "v2.1_Retest";
+  window.TVR_SYSTEM_VERSION = "v2.0_Retest";
 
   var V2_CATEGORY_ICON = {
     N01: "🏛️", N02: "🏛️", N03: "🏮", N04: "🧵", N05: "⛩️",
@@ -3703,7 +3703,7 @@
 
 (function() {
   var MODE = window.TVR_EXPERIMENT_MODE || "PHASE1_RETEST";
-  var SYS_VER = "v2.1_Retest";
+  var SYS_VER = "v2.2_Retest";
   window.TVR_SYSTEM_VERSION = SYS_VER;
 
   var v21Pre = {};
@@ -3716,8 +3716,9 @@
 
   var TF_ITEMS = [
     { id: "TF01", text: "我平時熟悉使用電腦或手機瀏覽器操作多功能互動網頁（例如同時切換地圖、分頁與對話視窗）。" },
-    { id: "TF02", text: "我熟悉使用線上地圖（如 Google Maps）或 360° 實景街景功能來查詢地點方位與周邊環境。" },
-    { id: "TF03", text: "面對未曾使用過的新型態數位導覽介面，我通常能自行摸索上手，不太需要他人指導。" }
+    { id: "TF02", text: "我熟悉使用線上地圖（如 Google Maps）來查詢地點方位、路線與周邊環境。" },
+    { id: "TF03", text: "我熟悉使用 360° 實景街景（如 Google 街景地圖或 VR 導覽）來旋轉視角與觀察空間環境。" },
+    { id: "TF04", text: "面對未曾使用過的新型態數位導覽介面，我通常能自行摸索上手，不太需要他人指導。" }
   ];
   var AIL_ITEMS = [
     { id: "AIL01", text: "我清楚理解生成式 AI 的回答是基於機率生成，可能會出現虛構（幻覺）、誤植或過時的資訊。" },
@@ -4101,27 +4102,16 @@
     h += '<h2 style="margin:0 0 6px;font-size:22px;color:#0f172a;">體驗後評估問卷</h2>';
     h += '<p id="v21-post-summary" style="margin:0 0 14px;font-size:13px;color:#0369a1;background:#f0f9ff;padding:8px 12px;border-radius:8px;font-weight:700;"></p>';
 
-    if (MODE === "PHASE1_RETEST") {
-      h += '<div class="v21-section"><div class="v21-section-title">第一部分：整體操作體驗評估（1–5 分）</div>';
-      h += '<p class="v21-section-desc">請根據剛才操作「Taipei VR Trial」體驗系統（包含 360° 街景導覽、地圖切換、雙源資訊標籤與 AI 導覽員對話）的整體操作感受，評估您對下列 10 項敘述的同意程度（' + LIKERT5_LABELS + '）。</p>';
-      for (var i = 0; i < SUS_ITEMS.length; i++) {
-        h += makeScaleQuestion(String(i + 1), SUS_ITEMS[i].id, SUS_ITEMS[i].text, 5, "1 非常不同意", "5 非常同意", false);
+    if (true) {
+      // Both PHASE1_RETEST (Scheme A) and PHASE2_FORMAL include the FULL finalized formal post-test items!
+      if (MODE === "PHASE1_RETEST") {
+        h += '<div class="v21-section"><div class="v21-section-title">系統可用性評估（本區為 1–5 分）</div>';
+        h += '<p class="v21-section-desc">請根據剛才操作「Taipei VR Trial」體驗系統的整體操作感受，評估您對下列 10 項敘述的同意程度（' + LIKERT5_LABELS + '）。</p>';
+        for (var i = 0; i < SUS_ITEMS.length; i++) {
+          h += makeScaleQuestion(String(i + 1), SUS_ITEMS[i].id, SUS_ITEMS[i].text, 5, "1 非常不同意", "5 非常同意", false);
+        }
+        h += '</div>';
       }
-      h += '</div>';
-
-      h += '<div class="v21-section"><div class="v21-section-title">第二部分：核心導覽體驗檢核（1–7 分）</div>';
-      h += '<p class="v21-section-desc">請依您剛才體驗系統的感受作答（' + LIKERT7_LABELS + '）。</p>';
-      for (var c = 0; c < CHK_ITEMS.length; c++) {
-        h += makeScaleQuestion(String(c + 1), CHK_ITEMS[c].id, CHK_ITEMS[c].text, 7, "1 非常不同意", "7 非常同意", false);
-      }
-      h += '</div>';
-
-      h += '<div class="v21-section"><div class="v21-section-title">第三部分：開放式回饋</div>';
-      h += '<div class="v21-q" data-qid="FB01_UI_Navigation"><div class="v21-q-label"><span class="v21-q-num">1</span>在操作 360° 街景、鳥瞰地圖、小地圖或切換景點時，是否有任何讓您感到卡頓、迷航或不夠直覺的地方？<span class="v21-req">*</span></div><textarea id="v21_FB01" class="v21-textarea" placeholder="請填寫您的觀察或建議"></textarea></div>';
-      h += '<div class="v21-q" data-qid="FB02_DualSource_Trust"><div class="v21-q-label"><span class="v21-q-num">2</span>針對「官方資料 vs. 社群評論」的句內呈現方式、來源查核、無來源誠實告知或錯誤回報按鈕，您覺得是否有改善或仍需微調之處？<span class="v21-req">*</span></div><textarea id="v21_FB02" class="v21-textarea" placeholder="請填寫您的觀察或建議"></textarea></div>';
-      h += '<div class="v21-q" data-qid="FB03_Survey_Duration"><div class="v21-q-label"><span class="v21-q-num">3</span>對於上述新版前後測問卷題意（含新增之數位素養與大稻埕熟悉度題項）或整體兩段式體驗節奏，您是否有任何修改建議？<span class="v21-req">*</span></div><textarea id="v21_FB03" class="v21-textarea" placeholder="請填寫您的觀察或建議"></textarea></div>';
-      h += '</div>';
-    } else {
       h += '<div class="v21-section"><div class="v21-section-title">第一部分：整體使用感受（1–7 分）</div>';
       h += '<p class="v21-section-desc">請根據剛才操作「Taipei VR Trial」大稻埕 360° 街景暨 AI 導覽員的整體體驗，在下列 26 組兩極形容詞之間，憑直覺點選最符合您感受的等級（1 至 7 分）。</p>';
       h += '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:6px 10px;background:#f8fafc;">';
@@ -4150,6 +4140,13 @@
       h += '<div class="v21-q" data-qid="OPEN01"><div class="v21-q-label"><span class="v21-q-num">2</span>在完成指派任務與自由挑選 3 個景點的過程中，AI 導覽員與 360° 街景在哪些時刻最能幫助您做出決定？是否有遇到資訊不足或令人困惑的地方？（選填）</div><textarea id="v21_OPEN01" class="v21-textarea" placeholder="選填，歡迎分享您的真實體驗"></textarea></div>';
       h += '<div class="v21-q" data-qid="OPEN02"><div class="v21-q-label"><span class="v21-q-num">3</span>系統呈現的「官方資料」、「社群評論」以及「查無對應來源告知」標示，如何影響您對 AI 回答的信任程度與查證行為？（選填）</div><textarea id="v21_OPEN02" class="v21-textarea" placeholder="選填，歡迎分享您的真實體驗"></textarea></div>';
       h += '</div>';
+      if (MODE === "PHASE1_RETEST") {
+        h += '<div class="v21-section"><div class="v21-section-title">專家診斷開放式回饋（僅專家複測顯示）</div>';
+        h += '<div class="v21-q" data-qid="FB01_UI_Navigation"><div class="v21-q-label"><span class="v21-q-num">E1</span>在操作 360° 街景、鳥瞰地圖、小地圖或切換景點時，是否有任何讓您感到卡頓、迷航或不夠直覺的地方？<span class="v21-req">*</span></div><textarea id="v21_FB01" class="v21-textarea" placeholder="請填寫您的觀察或建議"></textarea></div>';
+        h += '<div class="v21-q" data-qid="FB02_DualSource_Trust"><div class="v21-q-label"><span class="v21-q-num">E2</span>針對「官方資料 vs. 社群評論」的句內呈現方式、來源查核、無來源誠實告知或錯誤回報按鈕，您覺得是否有改善或仍需微調之處？<span class="v21-req">*</span></div><textarea id="v21_FB02" class="v21-textarea" placeholder="請填寫您的觀察或建議"></textarea></div>';
+        h += '<div class="v21-q" data-qid="FB03_Survey_Duration"><div class="v21-q-label"><span class="v21-q-num">E3</span>對於上述新版前後測問卷題意（含 TF02/TF03 拆分與正式版全題組）或整體兩段式體驗節奏，您是否有任何修改建議？<span class="v21-req">*</span></div><textarea id="v21_FB03" class="v21-textarea" placeholder="請填寫您的觀察或建議"></textarea></div>';
+        h += '</div>';
+      }
     }
 
     h += '<div class="v21-submit-bar">';
@@ -4186,9 +4183,18 @@
       }
     }
 
+    // Both modes validate the complete formal set
+    UEQ_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
+    TBP_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
+    ATT_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
+    SN_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
+    PBC_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
+    BI_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
+    need("SRC01", v21Post.SRC01 !== undefined);
+    v21Post.OPEN01 = (document.getElementById("v21_OPEN01").value || "").trim();
+    v21Post.OPEN02 = (document.getElementById("v21_OPEN02").value || "").trim();
     if (MODE === "PHASE1_RETEST") {
       SUS_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
-      CHK_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
       var f1 = (document.getElementById("v21_FB01").value || "").trim();
       var f2 = (document.getElementById("v21_FB02").value || "").trim();
       var f3 = (document.getElementById("v21_FB03").value || "").trim();
@@ -4198,16 +4204,6 @@
       v21Post.FB01_UI_Navigation = f1;
       v21Post.FB02_DualSource_Trust = f2;
       v21Post.FB03_Survey_Duration = f3;
-    } else {
-      UEQ_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
-      TBP_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
-      ATT_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
-      SN_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
-      PBC_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
-      BI_ITEMS.forEach(function(it) { need(it.id, v21Post[it.id] !== undefined); });
-      need("SRC01", v21Post.SRC01 !== undefined);
-      v21Post.OPEN01 = (document.getElementById("v21_OPEN01").value || "").trim();
-      v21Post.OPEN02 = (document.getElementById("v21_OPEN02").value || "").trim();
     }
 
     if (missing.length > 0) {
@@ -4287,5 +4283,82 @@
 })();
 
 </script>
+
+<script>
+(function() {
+  var MODE = window.TVR_EXPERIMENT_MODE || "PHASE1_RETEST";
+  var isRetest = (MODE === "PHASE1_RETEST");
+  function esc(s) { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function tbl(title, badge, rows) {
+    var h = '<div style="margin-bottom:18px;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#fff;">';
+    h += '<div style="padding:10px 14px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">';
+    h += '<strong style="font-size:14px;color:#0f172a;">' + esc(title) + '</strong>';
+    h += '<span style="font-size:11.5px;font-weight:700;background:#e0f2fe;color:#0369a1;padding:2px 9px;border-radius:999px;">' + esc(badge) + '</span></div>';
+    h += '<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#f8fafc;text-align:left;"><th style="padding:8px 12px;width:165px;border-bottom:1px solid #e2e8f0;">題號代碼</th><th style="padding:8px 12px;width:130px;border-bottom:1px solid #e2e8f0;">題型／量尺</th><th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">正式題文</th></tr></thead><tbody>';
+    for (var i = 0; i < rows.length; i++) {
+      h += '<tr><td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-family:monospace;font-weight:700;color:#0369a1;">' + esc(rows[i][0]) + '</td>';
+      h += '<td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;color:#475569;">' + esc(rows[i][1]) + '</td>';
+      h += '<td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;color:#1e293b;line-height:1.45;">' + esc(rows[i][2]) + '</td></tr>';
+    }
+    return h + '</tbody></table></div>';
+  }
+  function renderV22Admin() {
+    var panel = document.getElementById("admin-tab-survey");
+    if (!panel) return;
+    var modeLabel = isRetest ? "PHASE1_RETEST（專家複測・方案 A｜v2.2_Retest）" : "PHASE2_FORMAL（一般大眾正式版｜v2.2_Formal）";
+    var preCnt = isRetest ? 19 : 17;
+    var postCnt = isRetest ? 67 : 54;
+    var h = '<div style="margin-bottom:14px;padding:12px 16px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;">';
+    h += '<h3 style="margin:0 0 3px;color:#065f46;font-size:16px;">✅ 前後台題庫已同步｜' + esc(modeLabel) + '</h3>';
+    h += '<p style="margin:0;font-size:12.5px;color:#047857;">共 <strong>' + (preCnt + postCnt) + '</strong> 題（前測 ' + preCnt + ' 題 ＋ 後測 ' + postCnt + ' 題），TF02 已拆分為「線上地圖（TF02）」與「360° 實景／VR（TF03）」。</p></div>';
+    if (isRetest) h += tbl("前測｜專家背景補充題（僅 PHASE1_RETEST）", "2 題", [
+      ["Q2_ExpertDomain", "單選（含其他）", "您的主要專業背景領域？"],
+      ["Q3_ExperienceYears", "單選", "您從事相關設計或研究之經驗年資？（未滿 3／3–5／6–10／11 年以上）"]
+    ]);
+    h += tbl("前測 第一部分｜人口統計與場域熟悉度", "6 題", [
+      ["BG01", "數字填空", "出生西元年（1930–2008，衍生 Age_Cohort_2026）"],
+      ["BG02", "單選", "最高學歷"], ["BG03", "單選", "過去一年使用數位工具規劃多地點行程頻率"],
+      ["BG04", "單選", "生成式 AI 服務熟悉程度"], ["BG05a", "單選", "過去親自造訪大稻埕次數"],
+      ["BG05b", "1–7 量尺", "對大稻埕各景點與文史背景熟悉程度"]
+    ]);
+    h += tbl("前測 第二部分｜數位工具與空間介面熟悉度", "4 題", [
+      ["TF01", "1–7 李克特", "熟悉使用瀏覽器操作多功能互動網頁（地圖、分頁與對話視窗）。"],
+      ["TF02", "1–7 李克特", "熟悉使用線上地圖（如 Google Maps）查詢地點方位、路線與周邊環境。"],
+      ["TF03", "1–7 李克特", "熟悉使用 360° 實景街景（如 Google 街景地圖或 VR 導覽）旋轉視角與觀察空間環境。"],
+      ["TF04", "1–7 李克特", "面對未曾使用過的新型態數位導覽介面，通常能自行摸索上手，不太需要他人指導。"]
+    ]);
+    h += tbl("前測 第三～四部分｜AI 素養、基線信任與風險警覺", "7 題", [
+      ["AIL01–AIL04", "1–7 李克特", "生成式 AI 素養與批判查核能力（4 題）"],
+      ["TT01–TT02", "1–7 李克特", "事前基線信任傾向（2 題）"],
+      ["RISK01", "複選（必填）", "查詢旅遊資訊最擔心之問題（6 選項＋以上皆無，衍生 RISK01_Selected／Count）"]
+    ]);
+    if (isRetest) h += tbl("後測｜系統可用性量表（僅 PHASE1_RETEST，標準 1–5 分）", "10 題", [
+      ["SUS01–SUS10", "1–5 李克特", "與 v1.0 基準值（M = 60.71）直接對照；前端隱藏正反向標記。"]
+    ]);
+    h += tbl("後測｜正式版全題組（PHASE1_RETEST 與 PHASE2_FORMAL 完全一致）", "54 題", [
+      ["UEQ01–UEQ26", "1–7 語意差異", "完整版使用者體驗問卷（後端自動計算六大構面 -3 至 +3 平均）"],
+      ["TB-P01–TB-P09", "1–7＋NA", "生成式 AI 專屬信任信念（獨立提供「本次未體驗或無法判斷」存為 NA）"],
+      ["ATT1–ATT5", "1–7 語意差異", "態度（5 題）"], ["SN1–SN3", "1–7 李克特", "主觀規範（3 題）"],
+      ["PBC1–PBC4", "1–7 李克特", "知覺行為控制（4 題）"], ["BI1–BI4", "1–7 李克特", "行為意圖（4 題）"],
+      ["SRC01", "1–7 雙極量尺", "雙源資訊偏好評估（必填）"],
+      ["OPEN01–OPEN02", "文字框（選填）", "體驗決策與雙源信任開放回饋（選填）"]
+    ]);
+    if (isRetest) h += tbl("後測｜專家診斷開放回饋（僅 PHASE1_RETEST）", "3 題", [
+      ["FB01_UI_Navigation", "文字框（必填）", "360° 街景、地圖或切換節點之卡頓／迷航建議"],
+      ["FB02_DualSource_Trust", "文字框（必填）", "雙源標示、來源查核、誠實告知與回報機制建議"],
+      ["FB03_Survey_Duration", "文字框（必填）", "新版前後測題意（含 TF02/TF03 拆分與正式版全題組）與體驗節奏建議"]
+    ]);
+    panel.innerHTML = h;
+  }
+  function hook() {
+    renderV22Admin();
+    document.querySelectorAll('.admin-tab[data-tab="survey"]').forEach(function(b) {
+      b.addEventListener("click", function() { setTimeout(renderV22Admin, 0); });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook); else hook();
+})();
+</script>
+
 </body>
 </html>
